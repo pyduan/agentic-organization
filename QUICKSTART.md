@@ -219,6 +219,20 @@ about them.
   guard, the end-of-session check) do not load from that folder on their own: once the main repo is
   cloned, have the agent run `node <main repo>/scripts/install-workspace.mjs`, which gives the folder
   the copy it needs.
+- **One identity, one folder, if a machine serves two of them.** Someone who works for the
+  organization and for themselves on the same computer, or for two organizations, keeps each one
+  apart: a configuration folder for the agent (its sign-in, its connectors, its history), a browser
+  profile, and a projects folder. Otherwise a personal session sees the organization's connectors and
+  writes its history into the organization's account, and the reverse. With Claude Code it is one
+  variable, `CLAUDE_CONFIG_DIR`, set by two aliases:
+
+  ```sh
+  alias claude-org='CLAUDE_CONFIG_DIR=~/.claude-org claude'
+  alias claude-perso='CLAUDE_CONFIG_DIR=~/.claude-perso claude'
+  ```
+
+  Other agents have the same knob under another name (`CODEX_HOME` for Codex): the rule is the
+  separation, not the tool. Check once that each alias keeps its own sign-in after a restart.
 - **Auto mode, including if you are not technical, after two or three sessions.** For the first
   sessions, leave the confirmations on and read what you are asked to approve, or refuse it and ask
   why: that is how a newcomer learns what the agent actually does. Then switch: approving every
