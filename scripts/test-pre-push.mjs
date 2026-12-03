@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prePushSteps, apply } from './install-workspace.mjs';
-import { MARK, onlyDeletes } from './pre-push.mjs';
+import { MARK, onlyDeletes, checksOf, runCheck } from './pre-push.mjs';
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const top = realpathSync(mkdtempSync(join(tmpdir(), 'prepush-')));
@@ -76,4 +76,30 @@ test('a push that only deletes a branch runs no check', () => {
   assert.ok(onlyDeletes(`(delete) ${'0'.repeat(40)} refs/heads/old ${'a'.repeat(40)}\n`));
   assert.ok(!onlyDeletes(`refs/heads/main ${'b'.repeat(40)} refs/heads/main ${'a'.repeat(40)}\n`));
   assert.ok(!onlyDeletes(''));
+});
+
+test('the design check runs after the check, once, and a new finding refuses the push', () => {
+  const dir = join(top, 'design');
+  mkdirSync(dir, { recursive: true });
+  const scripts = (o) => writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'd', private: true, scripts: o }));
+  scripts({ check: 'node -e "0"', 'check:design': 'node -e "0"' });
+  assert.deepEqual(checksOf(dir).map(([, a]) => a.at(-1)), ['check', 'check:design']);
+  scripts({ check: 'node -e "0" && npm run check:design', 'check:design': 'node -e "0"' });
+  assert.deepEqual(checksOf(dir).map(([, a]) => a.at(-1)), ['check'], 'not twice');
+  scripts({ 'check:design': 'node -e "0"' });
+  assert.deepEqual(checksOf(dir).map(([, a]) => a.at(-1)), ['check:design'], 'a design check alone still gates');
+
+  // The real check-design, with a baseline: what was there passes, a new tiny text refuses.
+  mkdirSync(join(dir, 'scripts'), { recursive: true });
+  mkdirSync(join(dir, 'src'), { recursive: true });
+  cpSync(join(KIT, 'scripts/check-design.mjs'), join(dir, 'scripts/check-design.mjs'));
+  writeFileSync(join(dir, 'src/a.css'), '.old { font-size: 10px; }\n');
+  const cmd = 'node scripts/check-design.mjs --baseline design-baseline.json src';
+  execFileSync('node', ['scripts/check-design.mjs', '--baseline', 'design-baseline.json', '--write-baseline', 'src'], { cwd: dir });
+  scripts({ check: 'node -e "0"', 'check:design': cmd });
+  assert.equal(runCheck(dir).ok, true);
+  writeFileSync(join(dir, 'src/a.css'), '.old { font-size: 10px; }\n.new { font-size: 9px; }\n');
+  const r = runCheck(dir);
+  assert.equal(r.ok, false);
+  assert.match(r.output, /tiny-text/);
 });
