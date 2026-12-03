@@ -11,6 +11,15 @@
 //   --write-baseline  writes the current findings as the baseline, then exits 0
 // Output: one line per finding, "file:line  excerpt", grouped by rule. Exit 2 when there are new findings.
 // A line carrying "slop-ok" is skipped; say why on that line.
+//
+// Sources and licences. The rules are re-expressed, not copied: each is a regex written from the rule's description.
+// - impeccable, Paul Bakaus, https://github.com/pbakaus/impeccable, Apache License 2.0
+//   (https://www.apache.org/licenses/LICENSE-2.0). Rules adapted from crates/live/assets/antipatterns.json at
+//   33b3a17: rewritten as source-code regexes, thresholds tuned, brand exceptions added. Not an official port.
+// - unslop, Damir Sokolovsky (heydamir), https://github.com/heydamir/unslop, CC BY 4.0
+//   (https://creativecommons.org/licenses/by/4.0/). Signs adapted from references/signs.md at 620163e: shortened
+//   and turned into checks.
+// - The tokens and baseline parts are this kit's own.
 import fs from 'node:fs';
 import path from 'node:path';
 

@@ -98,6 +98,12 @@ prices, and voice. Instead:
    (`gh repo create <org>/website --template pyduan/agentic-organization --private --clone`) — a
    brand-new, independent repo, not a fork of this one.
 2. Run the **setup** skill there, from scratch, with that project's own interview.
+   Once its look is chosen, write its `DESIGN.md` at the root: one paragraph on what the look is and
+   who decided it, then a fenced `json design-tokens` block (`colors`, `fonts`, `fontSizes`, `radii`,
+   and `allow` for a sign the brand keeps on purpose), read from its `tokens.css`. Add
+   `"check:design": "node scripts/check-design.mjs --tokens DESIGN.md --baseline design-baseline.json site/src"`
+   to its `package.json` (the pre-push gate runs it), and write the baseline once with `--write-baseline`.
+   `source/formats/website.md` ▸ *The design pass*.
 3. **Rebase, not clone**, if the owner wants to reuse something specific from this project (a
    design language, a voice trait, a photo): carry over that one asset or rule deliberately during
    the new project's own setup interview, the same way an existing-repo ingestion works (see the

@@ -10,7 +10,8 @@
 //     has a `check` script (HOOK below, with the router's folder name filled in). A pre-push hook
 //     it did not write is never replaced, and a repo whose hooks live elsewhere (core.hooksPath,
 //     as husky sets it) is left alone; both are reported.
-//   - that hook runs this file from the repo's root: `npm run check`, offline (CHECK_OFFLINE=1:
+//   - that hook runs this file from the repo's root: `npm run check` (then `npm run check:design` when the
+//     repo has one that `check` does not already run), offline (CHECK_OFFLINE=1:
 //     a push must not wait on every link of the site answering), and refuses the push when it
 //     fails, with what failed and the instruction for the agent: fix it, commit, push again.
 //     Never `--no-verify`, which skips the check rather than passing it.
@@ -40,14 +41,21 @@ done
 exit 0
 `;
 
-/** The check a repo runs before a push, as [command, args], or null when it has none. */
-export function checkOf(dir) {
-  try {
-    const p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    if (typeof p.scripts?.check === 'string' && p.scripts.check.trim()) return ['npm', ['run', '--silent', 'check']];
-  } catch { /* no package.json */ }
-  return null;
+/** The checks a repo runs before a push, each as [command, args]: its `check`, then its `check:design`
+ *  (source/brand/design.md ▸ Thresholds in numbers) when `check` does not already run it. */
+export function checksOf(dir) {
+  let p;
+  try { p = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')); } catch { return []; }
+  const s = p.scripts || {};
+  const has = (k) => typeof s[k] === 'string' && s[k].trim();
+  const out = [];
+  if (has('check')) out.push(['npm', ['run', '--silent', 'check']]);
+  if (has('check:design') && !(has('check') && s.check.includes('check:design'))) out.push(['npm', ['run', '--silent', 'check:design']]);
+  return out;
 }
+
+/** The first check a repo runs before a push, or null when it has none. */
+export const checkOf = (dir) => checksOf(dir)[0] || null;
 
 /** Whether the refs git hands the hook on stdin only delete remote branches. */
 export const onlyDeletes = (stdin) => {
@@ -63,16 +71,19 @@ export const INSTRUCTION = [
   'skips the check rather than passing it, and the same failure reaches the site or the CI instead.',
 ].join('\n');
 
-/** Runs the check of `dir`: { ok, ran, output }. */
+/** Runs the checks of `dir` in turn, stopping at the first that fails: { ok, ran, output }. */
 export function runCheck(dir, { run = spawnSync } = {}) {
-  const check = checkOf(dir);
-  if (!check) return { ok: true, ran: false, output: '' };
-  const r = run(check[0], check[1], {
-    cwd: dir, encoding: 'utf8', shell: process.platform === 'win32', timeout: 10 * 60 * 1000,
-    env: { ...process.env, CHECK_OFFLINE: '1' },
-  });
-  const output = `${r.stdout || ''}${r.stderr || ''}`;
-  return { ok: r.status === 0, ran: true, output };
+  const checks = checksOf(dir);
+  let output = '';
+  for (const [cmd, args] of checks) {
+    const r = run(cmd, args, {
+      cwd: dir, encoding: 'utf8', shell: process.platform === 'win32', timeout: 10 * 60 * 1000,
+      env: { ...process.env, CHECK_OFFLINE: '1' },
+    });
+    output += `${r.stdout || ''}${r.stderr || ''}`;
+    if (r.status !== 0) return { ok: false, ran: true, output };
+  }
+  return { ok: true, ran: checks.length > 0, output };
 }
 
 const isMain = (() => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();

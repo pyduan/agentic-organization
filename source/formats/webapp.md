@@ -569,7 +569,8 @@ as a list, and ask only what no file can answer. Five rules to build in from the
 
 Same as the site: check it at ~390px and desktop, click everything, console clean, real alt text.
 Plus, for a tool: try wrong and empty inputs — a calculator that NaNs on a blank field isn't done.
-A new component, template, layout or page also gets the Laws of UX pass below, once.
+A new component, template, layout or page also gets the Laws of UX pass below, once, and the design pass
+of `website.md` (`npm run check:design` against the app's `DESIGN.md`).
 If the app shows data, its charts and tables follow the charts section of `design.md`. An app the
 owner doesn't want published follows the matching section of `website.md`.
 

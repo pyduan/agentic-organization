@@ -88,6 +88,17 @@ listed, anything new fails. A brand decision goes in `allow`, never in a pile of
 need a rendered page (contrast on the real background, overflow, broken images) are impeccable's own
 `npx impeccable detect <url>`.
 
+## Sources and licences
+
+*Thresholds in numbers*, `scripts/check-design.mjs` and the `design-pass` skill adapt two open works; the checks are
+re-expressed, not copied. Details and changes: `scripts/check-design.NOTICE.md`.
+
+- **impeccable**, by Paul Bakaus, <https://github.com/pbakaus/impeccable>, Apache License 2.0. Its deterministic
+  anti-pattern rules (`crates/live/assets/antipatterns.json`) were rewritten as source-code checks, with thresholds
+  tuned and brand exceptions added. Not an official port, not endorsed.
+- **unslop**, by Damir Sokolovsky (heydamir), <https://github.com/heydamir/unslop>, CC BY 4.0. Signs from its
+  `references/signs.md` were shortened and turned into checks and thresholds.
+
 ## Accessibility baseline
 
 - Text over background always passes contrast (4.5:1 for body text).

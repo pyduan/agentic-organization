@@ -34,7 +34,7 @@ main {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  line-height: 1.15;
+  line-height: 1.15; /* slop-ok: a heading's leading, not a text's */
   font-weight: 600;
 }
 

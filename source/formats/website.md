@@ -99,8 +99,23 @@ pages is checked both ways: every served page is listed, and every listed link a
 - Read the words once more against the voice guide, and check any figure or name against
   `source/content/` and `source/facts/`. Nothing invented ever ships.
 - If copy changed in a non-default language, do the native-reader pass from the voice guide.
+- `npm run check:design` passes (*The design pass* below).
 - `node scripts/check-leaks.mjs` passes: no repo path, command, `.md` name, `^id`, note-to-self
   comment or unfilled marker on a public page (a how-to that needs them says `check-leaks: internals-ok`).
+
+### The design pass
+
+Before a new page, a redesign or a new component ships, measure it against the rules, in this order of
+precedence: **1.** a dated decision of the owner on this product (its `DESIGN.md`); **2.** the brand rules
+(`source/brand/design.md`, `voice.md`); **3.** `design.md` ▸ *Thresholds in numbers*. A threshold never overrides
+a decision, and a decision is written once, in `DESIGN.md` (`allow` in its tokens), not argued on every line.
+
+1. Screenshot the same pages before and after, at 1440 and 390 px, light and dark if both exist.
+2. `npm run check:design`: the signs read in the source and anything outside the product's tokens, against its
+   baseline; the pre-push gate runs it too. A new finding is fixed, not baselined.
+3. Look at the pair yourself for what a source check cannot see: hierarchy, air above headings, a box that needs
+   no card, a phone target under 40 px, a line over 75 characters.
+4. Fixing lowers the baseline in the same commit (`--write-baseline`).
 
 ## Things that need a human decision
 

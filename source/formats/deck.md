@@ -134,6 +134,12 @@ the text, or a companion image, before it gets a bigger font.
 A brand whose decks are dense by design raises `--dk-max-words` in its theme once, rather than
 arguing with the warning on every slide.
 
+The thresholds of `design.md` ▸ *Thresholds in numbers* hold on a slide too, scaled to the projected
+size: no text under the theme's floor (13 px at 1600 × 900 by default), a heading balanced on its lines,
+a border or a shadow on a box but not both, no accent stripe on one side of a rounded block, no bounce
+in a build-in, the accent on a few percent of the slide. The build measures the first two; the theme's
+CSS is checked like any page with `node scripts/check-design.mjs source/brand/deck`.
+
 ### Printing is not displaying
 
 A deck that looks right on screen can print badly: an office laser printer has rendered a cream

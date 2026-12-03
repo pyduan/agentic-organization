@@ -10,6 +10,17 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-03 · MAJOR · A design check runs before every push
+Your pages and apps are now measured against numbers, not only words: nothing under 11 px on a screen, lines
+under 75 characters, no `transition: all`, no zoom on hover, no accent stripe on a rounded box, 40 px targets on a
+phone (`source/brand/design.md` ▸ *Thresholds in numbers*, adapted from impeccable and unslop, credited in
+`scripts/check-design.NOTICE.md`). `npm run check:design` reads them in your sources, plus any colour, font size or
+radius outside the tokens your `DESIGN.md` declares, and the pre-push gate runs it after `check`. A new project
+gets its `DESIGN.md` from `new-project`; `website.md` ▸ *The design pass* is the routine. **What you need to do:**
+for an existing site or app, write its `DESIGN.md` tokens and a baseline once
+(`node scripts/check-design.mjs --tokens DESIGN.md --baseline design-baseline.json --write-baseline <src>`), then
+add `check:design` to its `package.json`: what is there today stays listed, only something new is refused.
+
 ## 2026-11-26 · MINOR · Dropdown arrows line up with the text, in every field
 The arrow of a dropdown now sits as far from the right edge as the text from the left one, in a
 small field, a large one or a pill, and an app's own background or padding can no longer erase it
