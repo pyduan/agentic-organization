@@ -44,7 +44,7 @@
     "vendor:verify": "node scripts/vendor-sync.mjs verify",
     "read-pptx": "node scripts/deck/read-pptx.mjs",
     "company": "node packs/company/scripts/bootstrap-company.mjs",
-    "check:design": "node scripts/check-design.mjs site/src"
+    "check:design": "node scripts/check-design.mjs --coherence site/src lib"
   },
   "devDependencies": {
     "wrangler": "^4"
