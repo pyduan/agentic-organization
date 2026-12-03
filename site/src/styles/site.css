@@ -78,6 +78,7 @@ img {
 }
 
 .site-header nav {
+  /* slop-ok: this site does not load lib/base.css, so .l-cluster is not there */
   display: flex;
   gap: var(--space-3);
   flex-wrap: wrap;
