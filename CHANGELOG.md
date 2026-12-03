@@ -10,6 +10,16 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-03 · MAJOR · Pages are built on the design thresholds, not only checked against them
+`lib/base.css` now carries the thresholds as building blocks: a type scale computed from two values
+(`--type-base`, `--type-ratio`), a 4 px spacing step (`--gap-1` to `--gap-9`), the reading measure, named
+motion, and layout primitives (`.l-stack`, `.l-cluster`, `.l-grid`, `.l-prose`, `.l-card`) that keep one edge
+per box and concentric corners. A page composed from them passes the design check the first time.
+**What you need to do:** nothing for what exists. To change your type scale, set `--type-base` and
+`--type-ratio` in `source/brand/tokens.css`; a new instance's starter tokens already point their `--text-*`
+names at the scale. New components and templates start from the primitives (`source/brand/design.md` ▸
+*Built in, not only checked*).
+
 ## 2026-12-03 · MAJOR · A design check runs before every push
 Your pages and apps are now measured against numbers, not only words: nothing under 11 px on a screen, lines
 under 75 characters, no `transition: all`, no zoom on hover, no accent stripe on a rounded box, 40 px targets on a

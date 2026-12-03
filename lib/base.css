@@ -35,3 +35,76 @@ select:not([multiple]):not([size]) {
    break inside it makes it unreadable and impossible to copy right: source/brand/voice.md ▸
    *Structured data*. Code blocks (<pre>) keep their own wrapping. */
 :not(pre) > code, kbd, samp { white-space: nowrap; }
+
+/* ── Foundation: the design thresholds as tokens and layout primitives (2026-12-03) ─────────────
+   The thresholds of source/brand/design.md (taken from impeccable and unslop) used to live only in
+   scripts/check-design.mjs, which finds a wrong size after it is written. Here they are what a page
+   is built from, so a component composed from these is right the first time and the check only
+   guards. Brand-independent, so the kit owns it and kit-sync carries it to every instance; the
+   brand file (source/brand/tokens.css, loaded after this one) may override any value.
+
+   Type: every size is --type-base × --type-ratio^n, floored at 11 px, so two neighbouring sizes are
+   always the ratio apart (≥ 1.25) and changing the scale is two values. Steps: --type-m1 (labels,
+   metadata), --type-0 (body), --type-1 (lead, card title), --type-2 (section heading), --type-3
+   (page heading, a big number), --type-4 and --type-5 (display). The default is scale A of
+   design-pass/echelles.html (15 px × 1.25); a brand picks its own two values.
+   Space: a 4 px step, --gap-1 to --gap-9 (4, 8, 12, 16, 24, 32, 48, 64, 96). Within a group a smaller
+   step than between groups, and more above a heading than below it.
+   Never write a size, a gap, a duration or an easing by hand: take the token. */
+:root {
+  --type-base: 15px;
+  --type-ratio: 1.25;
+  --type-m1: max(11px, calc(var(--type-base) / var(--type-ratio)));
+  --type-0: var(--type-base);
+  --type-1: calc(var(--type-base) * var(--type-ratio));
+  --type-2: calc(var(--type-base) * var(--type-ratio) * var(--type-ratio));
+  --type-3: calc(var(--type-base) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio));
+  --type-4: calc(var(--type-3) * var(--type-ratio));
+  --type-5: calc(var(--type-4) * var(--type-ratio));
+  --leading-text: 1.5;     /* running text */
+  --leading-ui: 1.3;       /* labels, headings, a card's lines: the threshold's floor */
+  --leading-display: 1.1;  /* a display title from --type-4 up, where 1.3 reads as gaps */
+  --measure: 70ch;         /* a line of running text never goes past 75 characters */
+
+  --gap-1: 4px;  --gap-2: 8px;  --gap-3: 12px; --gap-4: 16px; --gap-5: 24px;
+  --gap-6: 32px; --gap-7: 48px; --gap-8: 64px; --gap-9: 96px;
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);  /* no bounce */
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
+  --target: 40px;          /* the smallest thing a finger has to hit */
+}
+
+/* Stack: children one under the other, the space between them set once on the parent, never as a
+   margin on a child. --l-gap picks the step (default --gap-5). */
+.l-stack { display: flex; flex-direction: column; gap: var(--l-gap, var(--gap-5)); }
+.l-stack > * { margin-block: 0; }
+/* Cluster: a row that wraps (actions, chips, a meta line), aligned on the centre line. */
+.l-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--l-gap, var(--gap-3)); }
+/* Grid: as many columns of at least --l-min as fit, all the same width, one column on a phone. */
+.l-grid { display: grid; gap: var(--l-gap, var(--gap-4));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--l-min, 16rem), 100%), 1fr)); }
+/* Prose: running text at its measure and leading, headings balanced, more air above them. */
+.l-prose { max-inline-size: var(--measure); font-size: var(--type-0); line-height: var(--leading-text); }
+.l-prose > * { margin-block: 0 var(--gap-4); }
+.l-prose > :last-child { margin-block-end: 0; }
+.l-prose :is(h1, h2, h3, h4) { line-height: var(--leading-ui); text-wrap: balance; margin-block: var(--gap-6) var(--gap-3); }
+.l-prose > :first-child { margin-block-start: 0; }
+/* Card: one edge language, a shadow (default) or a rule (.is-ruled), never both. What sits inside it
+   with its own corner takes --l-inner-radius, the outer radius minus the padding, so the two curves
+   stay concentric. */
+.l-card { --l-radius: 12px; --l-pad: var(--gap-5);
+  --l-inner-radius: max(0px, calc(var(--l-radius) - var(--l-pad)));
+  padding: var(--l-pad); border-radius: var(--l-radius); border: 0;
+  background: var(--color-surface, #fff); box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.06)); }
+.l-card.is-ruled { box-shadow: none; border: 1px solid var(--color-line, rgb(0 0 0 / 0.12)); }
+.l-card .l-inset { border-radius: var(--l-inner-radius); }
+/* Type roles, for markup that is not prose. */
+.l-label { font-size: var(--type-m1); line-height: var(--leading-ui); }
+.l-title { font-size: var(--type-1); line-height: var(--leading-ui); text-wrap: balance; }
+.l-num { font-variant-numeric: tabular-nums; }
+.l-target { min-block-size: var(--target); min-inline-size: var(--target); }
+/* A phone zooms into any field under 16 px: inputs never go below it there. */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: max(16px, 1em); }
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; } }
