@@ -88,6 +88,19 @@ listed, anything new fails. A brand decision goes in `allow`, never in a pile of
 need a rendered page (contrast on the real background, overflow, broken images) are impeccable's own
 `npx impeccable detect <url>`.
 
+**Built in, not only checked (2026-12-03).** The thresholds are also what a page is made of: `lib/base.css` ▸
+*Foundation* turns them into tokens and layout primitives, which the kit carries to every instance.
+- **Type**: `--type-m1` to `--type-5`, each `--type-base × --type-ratio^n` floored at 11 px. The brand sets
+  `--type-base` and `--type-ratio` in `tokens.css` (default 15 px × 1.25); a component takes a step, never a size.
+- **Space**: `--gap-1` to `--gap-9` on the 4 px step; **leading** `--leading-text`, `--leading-ui`,
+  `--leading-display`; **measure** `--measure`; **motion** `--ease`, `--dur-1` to `--dur-3`; `--target` (40 px).
+- **Primitives**: `.l-stack` (a column, the gap on the parent), `.l-cluster` (a wrapping row), `.l-grid` (equal
+  columns of at least `--l-min`), `.l-prose` (running text at its measure, balanced headings, more air above
+  them), `.l-card` (a shadow, or a rule with `.is-ruled`, never both; `.l-inset` inside takes the concentric
+  `--l-inner-radius`), and `.l-label`, `.l-title`, `.l-num`, `.l-target`. Fields are 16 px on a phone.
+A new component, template or page is composed from these first; a value written by hand is the exception, with
+`slop-ok` and why. `check:design` then guards what is left.
+
 ## Sources and licences
 
 *Thresholds in numbers*, `scripts/check-design.mjs` and the `design-pass` skill adapt two open works; the checks are
