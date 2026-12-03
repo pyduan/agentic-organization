@@ -1,0 +1,67 @@
+// Self-test of check-design.mjs: each family of rules on a small file, a DESIGN.md's tokens and the baseline.
+// node --test test-check-design.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-design.mjs');
+const run = (...a) => {
+  const r = spawnSync(process.execPath, [SCRIPT, '--json', ...a], { encoding: 'utf8' });
+  return { code: r.status, found: r.stdout.trim().startsWith('[') ? JSON.parse(r.stdout) : [], err: r.stderr, out: r.stdout };
+};
+const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'check-design-'));
+const rules = (found) => [...new Set(found.map((f) => f.rule))].sort();
+
+test('les signes d’impeccable et d’unslop', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'a.css'), [
+    '.a { transition: all .2s; }',
+    '.b { font-size: 10px; }',
+    '.c { border-left: 3px solid red; }',
+    '.d:hover { transform: scale(1.05); }',
+    '.e { padding: 9px; }',
+    '.f { font-size: 10px; } /* slop-ok : un repère dessiné */',
+  ].join('\n'));
+  const { code, found } = run(d);
+  assert.equal(code, 2);
+  assert.deepEqual(rules(found), ['hover-scale', 'off-scale-spacing', 'side-tab', 'tiny-text', 'transition-all']);
+});
+
+test('une règle permise ne remonte pas', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'a.css'), '.a { transition: all .2s; }\n');
+  assert.equal(run('--allow', 'transition-all', d).code, 0);
+});
+
+test('les jetons du DESIGN.md', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'DESIGN.md'), '# x\n\n```json design-tokens\n{ "colors": ["#16150F", "#fff"], "fonts": ["Inter"], "fontSizes": [11, 14], "radii": [8, 999] }\n```\n');
+  fs.mkdirSync(path.join(d, 'src'));
+  fs.writeFileSync(path.join(d, 'src', 'a.css'), [
+    '.ok { color: #16150f; background: #FFFFFF; font-size: 14px; border-radius: 8px; font-family: Inter, sans-serif; }',
+    '.couleur { color: #123456; }',
+    '.taille { font-size: 13px; }',
+    '.rayon { border-radius: 6px; }',
+  ].join('\n'));
+  fs.writeFileSync(path.join(d, 'src', 'b.mjs'), 'export const AVATAR = "#123456";\n');
+  const { found } = run('--tokens', path.join(d, 'DESIGN.md'), path.join(d, 'src'));
+  assert.deepEqual(found.map((f) => `${path.basename(f.file)}:${f.line} ${f.rule}`).sort(),
+    ['a.css:2 off-system-color', 'a.css:3 off-system-font-size', 'a.css:4 off-system-radius']);
+});
+
+test('la ligne de base : seul ce qui la dépasse échoue', () => {
+  const d = dir();
+  const css = path.join(d, 'a.css');
+  const base = path.join(d, 'base.json');
+  fs.writeFileSync(css, '.a { font-size: 10px; }\n');
+  assert.equal(run('--baseline', base, '--write-baseline', d).code, 0);
+  assert.equal(run('--baseline', base, d).code, 0);
+  fs.appendFileSync(css, '.b { font-size: 9px; }\n');
+  const { code, found } = run('--baseline', base, d);
+  assert.equal(code, 2);
+  assert.equal(found.length, 2);
+});
