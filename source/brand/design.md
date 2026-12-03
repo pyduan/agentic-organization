@@ -61,6 +61,33 @@ self-contained. If a `dataviz` skill is available in the environment, load it be
 - When adapting to large screens, scale whole modules together (type, dimensions, spacing, wraps). Scaling only headings leaves a small design floating in whitespace.
 - Late CSS wins ties: media-query override blocks go at the end of the style block they override, or they silently lose the cascade.
 
+## Thresholds in numbers
+
+Where the rules above say « generous » or « subtle », these are the numbers. They come from the deterministic
+checks of impeccable (pbakaus/impeccable) and unslop (heydamir/unslop), kept only where they do not fight a brand
+decision: a decision written in this file or in the product's `DESIGN.md` always wins over a threshold.
+
+- **Spacing** on a 4 px step (4, 8, 12, 16, 24, 32, 48, 64); tighter inside a group than between groups; more air
+  above a heading than below it.
+- **Type**: body ≥ 14 px, nothing under 11 px on a screen (print keeps print sizes), line height ≥ 1.3 (1.5 for
+  body), measure ≤ 75 characters, neighbouring sizes at least 1.25 apart, `text-wrap: balance` on headings.
+- **Surfaces**: a border or a shadow on a box, not both; inner radius = outer radius minus the padding; no
+  coloured glow; no accent stripe on one side of a rounded block.
+- **Colour**: the accent on a few percent of the screen, no grey text on a coloured fill, contrast as below.
+- **Motion**: `transition` on named properties, never `all`; no bounce, no pulse on what is not live, no zoom on
+  hover.
+- **Phone**: inputs at 16 px so iOS does not zoom, touch targets ≥ 40 px, text at least 16 px from the edge.
+- **Words**: no welcome headline, no « … » in a placeholder, a change always with its reference.
+
+`scripts/check-design.mjs` reads these signs in the source (`node scripts/check-design.mjs <dir>`). Give it the
+product's tokens and it also reports any colour, font size or radius outside them: a `DESIGN.md` (or this file)
+carrying a fenced block tagged `json design-tokens`, `{ "colors": [...], "fonts": [...], "fontSizes": [...],
+"radii": [...], "allow": ["rule-id"] }`, passed with `--tokens`. On an existing product, write a baseline once
+(`--baseline design-baseline.json --write-baseline`) and run with `--baseline` in the tests: what was there stays
+listed, anything new fails. A brand decision goes in `allow`, never in a pile of `slop-ok` comments. Rules that
+need a rendered page (contrast on the real background, overflow, broken images) are impeccable's own
+`npx impeccable detect <url>`.
+
 ## Accessibility baseline
 
 - Text over background always passes contrast (4.5:1 for body text).
