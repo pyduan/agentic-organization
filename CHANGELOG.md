@@ -10,6 +10,12 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-03 · MINOR · The design check also measures coherence
+`check-design.mjs --coherence` reports foundation tokens redefined, values written by hand where a token exists,
+layout primitives rewritten and a component defined two ways, then the system's metrics (distinct sizes, radii,
+colours; share taken from tokens). **What you need to do:** nothing; to use it, add `--coherence` to
+`check:design` and rewrite the baseline once (`source/brand/design.md` ▸ *Coherence*).
+
 ## 2026-12-03 · MAJOR · Pages are built on the design thresholds, not only checked against them
 `lib/base.css` now carries the thresholds as building blocks: a type scale computed from two values
 (`--type-base`, `--type-ratio`), a 4 px spacing step (`--gap-1` to `--gap-9`), the reading measure, named

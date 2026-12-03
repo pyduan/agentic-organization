@@ -101,6 +101,16 @@ need a rendered page (contrast on the real background, overflow, broken images) 
 A new component, template or page is composed from these first; a value written by hand is the exception, with
 `slop-ok` and why. `check:design` then guards what is left.
 
+**Coherence: is the system used, not only respected? (2026-12-03).** `--coherence` adds what the thresholds miss:
+a foundation token redefined (`--gap-4: 18px`, an easing of its own in a component), a size, gap or duration
+written by hand where a token exists, a layout primitive rewritten (`display:flex; flex-direction:column; gap` is
+`.l-stack`), the same component class defined two different ways in two files (identical copies are vendoring
+and pass), and a value the brand picks once (`--type-base`, `--type-ratio`, `--measure`) declared twice. A brand's
+own foundation values go in the tokens' `"foundation"` object (`{ "--leading-display": "1.05" }`). It ends with the
+system's metrics: how many distinct font sizes, radii, colours, shadows and spacings, and what share of sizes,
+gaps and durations come from a token; `--metrics-out` writes them as JSON for a report across products. Wire it
+with a baseline like the rest: what exists stays listed, a new drift fails, and the share should only rise.
+
 ## Sources and licences
 
 *Thresholds in numbers*, `scripts/check-design.mjs` and the `design-pass` skill adapt two open works; the checks are

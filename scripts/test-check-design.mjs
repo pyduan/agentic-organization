@@ -65,3 +65,37 @@ test('la ligne de base : seul ce qui la dépasse échoue', () => {
   assert.equal(code, 2);
   assert.equal(found.length, 2);
 });
+
+test('la cohérence : jetons redéfinis, valeurs à la main, primitives réécrites, composant défini deux fois', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'DESIGN.md'), '# x\n\n```json design-tokens\n{ "foundation": { "--leading-display": "1.05" } }\n```\n');
+  fs.writeFileSync(path.join(d, 'a.css'), [
+    ':root { --gap-4: 18px; --leading-display: 1.05; --type-2: 22px; --type-1: calc(var(--type-base) * 2); }',
+    '.titre { font-size: 14px; }',
+    '.bloc { padding: 16px; margin: 6px; }',
+    '.fondu { transition: opacity 200ms; }',
+    '.ok { font-size: var(--type-1); padding: var(--gap-4); transition: opacity var(--dur-2) var(--ease); }',
+    '.pile { display: flex; flex-direction: column; gap: 8px; }',
+    '.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }',
+    '.carte { border-radius: 12px; }',
+    '@media (prefers-reduced-motion: reduce) { :root { --dur-1: 0ms; } }',
+  ].join('\n'));
+  fs.writeFileSync(path.join(d, 'b.css'), ['.carte { border-radius: 8px; }', '.pareil { color: red; }'].join('\n'));
+  fs.writeFileSync(path.join(d, 'c.css'), ['.pareil { color: red; }', ':root { --type-base: 16px; }'].join('\n'));
+  fs.writeFileSync(path.join(d, 'e.css'), ':root { --type-base: 15px; }\n');
+  fs.writeFileSync(path.join(d, 'f.css'), ':root { --type-base: 15px; }\n');
+  const out = path.join(d, 'metrics.json');
+  const { found } = run('--coherence', '--tokens', path.join(d, 'DESIGN.md'), '--metrics-out', out, d);
+  const got = found.filter((f) => f.src.startsWith('coherence')).map((f) => `${path.basename(f.file)}:${f.line} ${f.rule}`).sort();
+  assert.deepEqual(got, ['a.css:1 foundation-drift', 'a.css:2 hand-font-size', 'a.css:3 hand-spacing', 'a.css:4 hand-duration',
+    'a.css:6 hand-spacing', 'a.css:6 reinvents-stack', 'a.css:7 reinvents-grid', 'b.css:1 component-redefined', 'c.css:2 foundation-split']);
+  const m = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.equal(m.distinct.radii, 2);
+  assert.equal(m.tokenShare.type, 50);
+});
+
+test('sans --coherence, rien de la cohérence', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'a.css'), '.pile { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }\n');
+  assert.equal(run(d).found.filter((f) => f.src.startsWith('coherence')).length, 0);
+});

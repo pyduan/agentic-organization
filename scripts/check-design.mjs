@@ -9,6 +9,10 @@
 //   --tokens          reads the file's ```json design-tokens``` block: { colors, fonts, fontSizes, radii, allow }
 //   --baseline        fails only on what exceeds the baseline (findings per file and per rule)
 //   --write-baseline  writes the current findings as the baseline, then exits 0
+//   --coherence       also checks the design system's coherence: foundation tokens redefined, sizes, gaps and
+//                     durations written by hand where a token exists, a layout primitive rewritten, the same
+//                     component class defined differently in two files; prints the system's metrics
+//   --metrics-out     with --coherence, writes the metrics as JSON (for a report across repos)
 // Output: one line per finding, "file:line  excerpt", grouped by rule. Exit 2 when there are new findings.
 // A line carrying "slop-ok" is skipped; say why on that line.
 //
@@ -25,7 +29,7 @@ import path from 'node:path';
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
-const VALUED = ['--allow-font', '--allow', '--tokens', '--baseline'];
+const VALUED = ['--allow-font', '--allow', '--tokens', '--baseline', '--metrics-out'];
 const opt1 = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const opt = (name) => (opt1(name) || '').split(',').filter(Boolean);
 const targets = args.filter((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]));
@@ -87,6 +91,71 @@ if (tokens) {
   if (RADII.size) RULES.push({ id: 'off-system-radius', src: 'DESIGN.md', style: true, test: (l) => [...l.matchAll(/border-radius:\s*([0-9.]+)px(?!\s+[0-9])|rounded-\[([0-9.]+)px\]/g)].some((m) => !RADII.has(Number(m[1] || m[2]))) });
 }
 
+// Coherence: is the system used, not only respected? The foundation's values are the kit's (lib/base.css),
+// overridden by the tokens' "foundation" object for a brand's own choices (a type base, a display leading).
+const coherence = args.includes('--coherence');
+const FOUNDATION = {
+  '--type-ratio': '1.25', '--leading-text': '1.5', '--leading-ui': '1.3', '--measure': '70ch', '--target': '40px',
+  '--gap-1': '4px', '--gap-2': '8px', '--gap-3': '12px', '--gap-4': '16px', '--gap-5': '24px', '--gap-6': '32px',
+  '--gap-7': '48px', '--gap-8': '64px', '--gap-9': '96px',
+  '--ease': 'cubic-bezier(0.23,1,0.32,1)', '--dur-1': '120ms', '--dur-2': '200ms', '--dur-3': '320ms',
+  ...(tokens?.foundation || {}),
+};
+const norm = (v) => String(v).replace(/\s+/g, '').replace(/!important$/, '').toLowerCase();
+const GAP_PX = new Set(Object.entries(FOUNDATION).filter(([k]) => k.startsWith('--gap-')).map(([, v]) => parseFloat(v)));
+const FOUNDATION_DECL = /(--(?:type-base|type-ratio|type-(?:m1|[0-5])|leading-[a-z]+|measure|target|gap-\d|ease|dur-\d))\s*:\s*([^;}]+)/g;
+const declared = {};  // var -> [{ file, line, value }], for the values a brand picks (one per repo)
+const metrics = { files: 0, fontSizes: new Set(), radii: new Set(), colors: new Set(), shadows: new Set(), spacing: new Set(),
+  durations: new Set(), uses: { typeToken: 0, typeLiteral: 0, gapToken: 0, gapLiteral: 0, durToken: 0, durLiteral: 0, primitives: 0 } };
+const classes = {};   // .class -> [{ file, line, decl }]
+if (coherence) RULES.push(
+  { id: 'foundation-drift', src: 'coherence', style: true, test: (l) => [...l.matchAll(FOUNDATION_DECL)].some(([, k, v]) => {
+    v = norm(v);
+    if (/^--type-(m1|[0-5])$/.test(k)) return !v.includes('var(--type-');
+    return FOUNDATION[k] !== undefined && v !== norm(FOUNDATION[k]) && !/^0m?s$/.test(v); }) },
+  { id: 'hand-font-size', src: 'coherence', style: true, re: /(?<!-)font-size:\s*[0-9.]+(px|rem)\b|(?<!-)\bfont:\s*(?:italic\s+)?(?:\d{3}\s+)?[0-9.]+(px|rem)\b/, not: /^\s*--/ },
+  { id: 'hand-spacing', src: 'coherence', style: true, test: (l) => !/^\s*--/.test(l) && [...l.matchAll(/(?<![-\w])(?:margin|padding|gap|row-gap|column-gap)(?:-[a-z-]+)?:\s*([^;}]+)/g)]
+    .some(([, v]) => !v.includes('var(') && (v.match(/\b[0-9.]+px\b/g) || []).some((n) => GAP_PX.has(parseFloat(n)))) },
+  { id: 'hand-duration', src: 'coherence', style: true, re: /(?<![-\w])(?:transition|animation)(?:-duration)?:[^;}]*\b\d*\.?\d+m?s\b/, not: /^\s*--|var\(--dur/ },
+);
+const BLOCK_EXT = /\.(css|scss|html|astro|svelte|vue)$/;
+const PRIMITIVES = [
+  { id: 'reinvents-stack', test: (d) => /display:\s*flex/.test(d) && /flex-direction:\s*column/.test(d) && /(^|;|\s)gap:/.test(d) },
+  { id: 'reinvents-cluster', test: (d) => /display:\s*flex/.test(d) && /flex-wrap:\s*wrap/.test(d) && /(^|;|\s)gap:/.test(d) && !/flex-direction:\s*column/.test(d) },
+  { id: 'reinvents-grid', test: (d) => /grid-template-columns:\s*repeat\(\s*auto-(fit|fill)\s*,\s*minmax\(/.test(d) },
+  { id: 'reinvents-prose', test: (d) => /max-(width|inline-size):\s*[0-9.]+ch/.test(d) },
+];
+function scanBlocks(file, text) {
+  for (const m of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    const sel = m[1].split('\n').pop().trim().replace(/^.*\*\//, '').trim();
+    const decl = m[2];
+    if (!sel || sel.startsWith('@') || /(^|[\s,])\.l-/.test(sel) || !/[a-z-]+\s*:/.test(decl) || /slop-ok/.test(decl)) continue;
+    const line = text.slice(0, m.index + m[0].length - m[1].length + m[1].length - m[1].split('\n').pop().length).split('\n').length;
+    for (const p of PRIMITIVES) if (!allowRules.has(p.id) && p.test(decl))
+      findings.push({ file, line, rule: p.id, src: 'coherence: use .' + p.id.replace('reinvents-', 'l-'), text: `${sel} { ${decl.trim().replace(/\s+/g, ' ')} }`.slice(0, 140) });
+    if (/^\.[a-zA-Z][\w-]*$/.test(sel)) (classes[sel] ||= []).push({ file, line, decl: norm(decl).split(';').filter(Boolean).sort().join(';') });
+  }
+}
+function measure(file, text) {
+  metrics.files++;
+  const all = (re) => [...text.matchAll(re)].map((m) => m[1]);
+  for (const v of all(/(?<!-)font-size:\s*([0-9.]+(?:px|rem))/g)) metrics.fontSizes.add(v);
+  for (const v of all(/border-radius:\s*([0-9.]+(?:px|rem|%))/g)) metrics.radii.add(v);
+  for (const v of all(/(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b)/g)) metrics.colors.add(hex6(v));
+  for (const v of all(/box-shadow:\s*([^;}]+)/g)) if (!/var\(|none/.test(v)) metrics.shadows.add(norm(v));
+  for (const v of all(/(?<![-\w])(?:margin|padding|gap)(?:-[a-z-]+)?:\s*([^;}]+)/g)) for (const n of v.match(/\b[0-9.]+px\b/g) || []) metrics.spacing.add(n);
+  for (const v of all(/(?:transition|animation)(?:-duration)?:[^;}]*?\b(\d*\.?\d+m?s)\b/g)) metrics.durations.add(v);
+  const u = metrics.uses, n = (re) => (text.match(re) || []).length;
+  u.typeToken += n(/(?<!-)font-size:\s*var\(--/g); u.typeLiteral += n(/(?<!-)font-size:\s*[0-9.]+(px|rem)/g);
+  u.gapToken += n(/(?<![-\w])(?:margin|padding|gap)(?:-[a-z-]+)?:\s*var\(--/g); u.gapLiteral += n(/(?<![-\w])(?:margin|padding|gap)(?:-[a-z-]+)?:\s*[^;}v]*\b[0-9.]+px/g);
+  u.durToken += n(/(?:transition|animation)(?:-duration)?:[^;}]*var\(--(?:dur|duration|motion|speed)/g); u.durLiteral += n(/(?:transition|animation)(?:-duration)?:[^;}v]*\b\d*\.?\d+m?s\b/g);
+  u.primitives += n(/(?<![.\w-])l-(stack|cluster|grid|prose|card|label|title|num|target)\b/g);
+  for (const [, k, v] of text.matchAll(FOUNDATION_DECL)) if (/^--(type-base|type-ratio|leading-display|measure)$/.test(k) && !/^0m?s$/.test(norm(v))) {
+    const line = text.slice(0, text.indexOf(`${k}`)).split('\n').length;
+    (declared[k] ||= []).push({ file, line, value: norm(v) });
+  }
+}
+
 const findings = [];
 function scan(file) {
   const text = fs.readFileSync(file, 'utf8');
@@ -105,6 +174,8 @@ function scan(file) {
       findings.push({ file, line: i + 1, rule: r.id, src: r.src, text: line.trim().slice(0, 140) });
     }
   });
+  if (coherence && STYLE_EXT.test(file)) measure(file, text);
+  if (coherence && BLOCK_EXT.test(file)) scanBlocks(file, text);
 }
 function walk(p) {
   if (SKIP.test(p)) return;
@@ -114,6 +185,33 @@ function walk(p) {
   else if (EXT.test(p)) scan(p);
 }
 targets.forEach(walk);
+
+// Across files: a component class defined two different ways (identical copies are vendoring, not drift), and a
+// value a brand picks once (type base and ratio, display leading, measure) declared with two values in one repo.
+if (coherence) {
+  for (const [cls, defs] of Object.entries(classes)) {
+    const files = [...new Set(defs.map((d) => d.file))].sort();
+    if (files.length < 2 || new Set(defs.map((d) => d.decl)).size < 2 || allowRules.has('component-redefined')) continue;
+    for (const d of defs) if (d.file !== files[0])
+      findings.push({ file: d.file, line: d.line, rule: 'component-redefined', src: 'coherence', text: `${cls} also defined in ${files.length - 1} other file(s), first ${files[0]}` });
+  }
+  for (const [k, list] of Object.entries(declared)) {
+    const by = {};
+    for (const d of list) by[d.value] = (by[d.value] || 0) + 1;
+    const main = Object.entries(by).sort((a, b) => b[1] - a[1])[0][0];
+    if (Object.keys(by).length > 1 && !allowRules.has('foundation-split'))
+      for (const d of list) if (d.value !== main) findings.push({ file: d.file, line: d.line, rule: 'foundation-split', src: 'coherence', text: `${k}: ${d.value}, the rest of the repo says ${main}` });
+  }
+}
+const pct = (a, b) => (a + b ? Math.round((100 * a) / (a + b)) : null);
+const summary = coherence ? {
+  files: metrics.files,
+  distinct: { fontSizes: metrics.fontSizes.size, radii: metrics.radii.size, colors: metrics.colors.size, shadows: metrics.shadows.size, spacing: metrics.spacing.size, durations: metrics.durations.size },
+  tokenShare: { type: pct(metrics.uses.typeToken, metrics.uses.typeLiteral), gap: pct(metrics.uses.gapToken, metrics.uses.gapLiteral), duration: pct(metrics.uses.durToken, metrics.uses.durLiteral) },
+  uses: metrics.uses,
+  values: { fontSizes: [...metrics.fontSizes].sort((a, b) => parseFloat(a) - parseFloat(b)), radii: [...metrics.radii].sort((a, b) => parseFloat(a) - parseFloat(b)) },
+} : null;
+if (summary && opt1('--metrics-out')) fs.writeFileSync(opt1('--metrics-out'), JSON.stringify(summary, null, 1) + '\n');
 
 // The baseline: findings per file and per rule on the day the check was wired. Only what exceeds it fails; a fix
 // lowers it at the next --write-baseline.
@@ -147,5 +245,11 @@ else {
   }
   const suffix = basePath ? ` beyond the baseline (${findings.length} in all)` : '';
   console.log(`\n${shown.length} finding(s)${suffix}, ${Object.keys(by).length} rule(s)`);
+  if (summary) {
+    const d = summary.distinct, t = summary.tokenShare, p = (v) => (v === null ? '-' : `${v} %`);
+    console.log(`\n## coherence metrics (${summary.files} style file(s))`);
+    console.log(`distinct values: ${d.fontSizes} font sizes, ${d.radii} radii, ${d.colors} colours, ${d.shadows} shadows, ${d.spacing} spacings, ${d.durations} durations`);
+    console.log(`taken from a token: type ${p(t.type)}, spacing ${p(t.gap)}, durations ${p(t.duration)}; layout primitives used ${summary.uses.primitives} time(s)`);
+  }
 }
 process.exit(shown.length ? 2 : 0);
