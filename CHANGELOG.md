@@ -10,6 +10,12 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-09 · MINOR · Installing at another organization: what the first week teaches
+`docs/helping-another-organization.md` now has the questions the first meeting must settle (where data and code may
+live, which side is the source of truth, network, platform readiness), the intranet's first version (views by role,
+access held per person) and living sources from the first week. **What you need to do:** nothing; read it before
+your next setup for someone else.
+
 ## 2026-12-03 · MINOR · The design check also measures coherence
 `check-design.mjs --coherence` reports foundation tokens redefined, values written by hand where a token exists,
 layout primitives rewritten and a component defined two ways, then the system's metrics (distinct sizes, radii,
