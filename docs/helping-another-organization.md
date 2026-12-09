@@ -86,6 +86,64 @@ is spent installing, structuring and running a first real task.
    where nobody is signed in. A code screen is the right
    answer; a page is an incident.
 
+## What the first meeting must settle
+
+Learned on a consortium's setup, where each of these came back as a correction in the second week.
+Ask them in the first meeting, with the person who decides, and write each answer in
+`source/decisions.md` that day:
+
+1. **Where the data may live, and where the code may.** An organization can accept an AI provider
+   and refuse its data on a code host. Then code and data are two repositories from the first day
+   (`docs/one-repo-or-several.md`), the data one on a machine of theirs, and the people who only
+   write code get the code one. Ask the question; don't assume the answer from another client.
+2. **Which side is the source of truth.** If they keep a wiki, say whether the repository resyncs
+   from it or it from the repository, and who may write in each. Leave it open and every page of the
+   intranet ends up telling people to correct the wiki.
+3. **What their network requires** before any machine is ordered: an IP allowlist, a VPN, a bastion.
+4. **Whether the platforms you will build on are ready**: the model enabled on their project, the
+   admin rights to change it, the workspace to use. Check before building, not after.
+5. **The setup is itself a tracked project** in their repository, its open questions (validators,
+   sensitive documents, final hosting) as to-dos with an owner.
+
+A remark made in passing on a choice their rules govern ("the agent can run on another model, it
+doesn't matter much") goes in as *(proposed)* until their validator says it, never as decided.
+
+## The intranet's first version
+
+Each of these came back as a correction when it was missing:
+
+- **A condensed, visual view, not a copy of the wiki.** If the intranet only shows what the wiki
+  shows, people go to the wiki. Read the recordings of their meetings for what they reacted to, and
+  build those views first.
+- **A portal per project** (synthesis, plan, actions, decisions, documents, people), real to-dos that
+  can be ticked, ranked and commented, a notification bell rather than a "what moved" block, and the
+  assistant embedded in the page with the page's context and the person's identity.
+- **Views by role from the first version.** One page that opens on "for me", built from the person's
+  role, and the menu cut to what they can open. Access tiers held by the server for each person, not
+  only at the build: otherwise the door can only open to administrators.
+- **Notifications inside the intranet first.** Mail goes through a provider only once their
+  validator has approved the channel.
+- **No periodic job on your own laptop** for an interim setup: deploy after each commit, and leave
+  the polling to their machine when it exists.
+
+## Living sources from the first week
+
+Within days, someone will ask: "if I put this document in our wiki, does the intranet update by
+itself?" Make the answer yes, or say exactly when, before they ask:
+
+1. **At install, ask each person for their living sources**, one kind at a time: wiki spaces, mail
+   folders or threads that matter, the meeting tool and where its transcripts go, their AI projects
+   or repositories, their document folders. For each, name the approved connector in
+   `CONNECTORS.md`, or say there is none yet and propose the row. Keep the list in the repository, so
+   it knows what it misses and whom to ask.
+2. **Give them a way in for what no connector covers**: an intake on the intranet and from their own
+   agent, signed by their sign-in, one item at a time, reread before it leaves. From an AI session,
+   take what it learned in a few dated lines, never the conversation.
+3. **Show where each item stands** (waiting, taken in), and have the session start list what
+   arrived and was not learned yet.
+4. **Install it on their machines with one paste**, which also asks for their sources. A per-person
+   server or token is the heavier route: take it only once their own identity provider can sign it.
+
 ## The prompts for a seeded repository
 
 Three blocks, pasted in the order below in a Code session (never the chat). They say the same thing
