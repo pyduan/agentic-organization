@@ -36,6 +36,9 @@ candidate fact:
 - Trace it to its **original source** (the actual report/study/page), not a secondary summary.
 - Note the **exact figure, its context, and where exactly it appears** (a URL, or a document name
   + page number).
+- When the exact wording or figure matters, read the page's own text (a plain extractor such as
+  `defuddle parse <url> --md`, or the raw HTML), not a fetch tool that answers through a model:
+  a model's summary of a page can round a figure or paraphrase a quote, and is not the source.
 - Prefer a source that itself cites its methodology over one that doesn't.
 - If a fact can't be traced to something checkable, don't bank it — say so instead of guessing.
 
