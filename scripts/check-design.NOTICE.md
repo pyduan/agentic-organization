@@ -21,3 +21,11 @@ is copied; their rules were re-expressed as checks on source code.
 - Used: signs from `references/signs.md` at commit `620163e` (transition on all, hover zoom, off-step spacing,
   nested pill radii, emphasis in italics, welcome headline, ellipsis in a placeholder).
 - Changes: shortened, translated into checks and thresholds, merged with impeccable's where they overlap.
+
+## LLM UI Smells
+
+- Work: "LLM UI Smells & How to Avoid Them", a Gist by birep,
+  <https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb>. No licence stated.
+- Used: the ideas only, re-expressed in our own words in `source/brand/design.md` ▸ *Interface tells* and
+  `source/brand/voice.md` ▸ *In an interface*, and as three checks (`template-purple`, `glass-blur`,
+  `eyebrow-furniture`). No text copied.

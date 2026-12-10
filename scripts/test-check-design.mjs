@@ -31,6 +31,20 @@ test('les signes d’impeccable et d’unslop', () => {
   assert.deepEqual(rules(found), ['hover-scale', 'off-scale-spacing', 'side-tab', 'tiny-text', 'transition-all']);
 });
 
+test('les tics d’interface', () => {
+  const d = dir();
+  fs.writeFileSync(path.join(d, 'a.html'), [
+    '<button class="bg-indigo-600">Go</button>',
+    '<style>.g { backdrop-filter: blur(12px); }</style>',
+    '<p class="k">// SYSTEM STATUS</p>',
+    '<p class="k">01 — OVERVIEW</p>',
+    '<p>Une phrase // normale</p>',
+  ].join('\n'));
+  const { found } = run(d);
+  assert.deepEqual(rules(found).filter((r) => ['template-purple', 'glass-blur', 'eyebrow-furniture'].includes(r)), ['eyebrow-furniture', 'glass-blur', 'template-purple']);
+  assert.equal(found.filter((f) => f.rule === 'eyebrow-furniture').length, 2);
+});
+
 test('une règle permise ne remonte pas', () => {
   const d = dir();
   fs.writeFileSync(path.join(d, 'a.css'), '.a { transition: all .2s; }\n');

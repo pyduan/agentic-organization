@@ -158,6 +158,32 @@ twice at two altitudes, a paragraph that restates its own first sentence, a clos
 the reader has just finished. Say it once. The second pass on a draft is a cut, and the draft that
 lost a third of its words is usually the better one.
 
+### In an interface
+
+The words on a screen have tells of their own, mostly because a model cannot tell the instructions
+it was given from what the user needs to read.
+
+**Leaked context.** The screen explains its own build, its brief or its prompt: "Processed locally in
+your browser" on an internal tool, "Built with Astro", "Real services, no mocks" in a test name, the
+client's pitch line ("One campus. One app.") as a header. Read every string as the user: if it is
+about how the thing was made, cut it.
+
+**The system's view instead of the person's.** "Your upload is in the queue", "Not processed yet":
+that is the server's state. Say what the person gets and when ("Ready in about two minutes").
+Likewise a database field is not a label: `relation: known` does not become "Save as known people".
+Name the thing in the user's words.
+
+**A hint that repeats its button.** `[Add a reference]` with a line beneath saying "Add a reference to
+something whose value you know". Fix the label (`[Add a known value]`) and drop the line.
+
+**An instruction on a disabled button.** `[Select items to import]` greyed out. The button keeps its
+action (`[Import]`); what is missing is said once, next to the thing to select.
+
+**Slogans where a label goes.** A sign-in screen with three taglines, "Welcome back! Ready to…?", a
+dashboard opening on a promise. A screen is titled by what is on it ("Projects", "Open tasks").
+
+The visual side of the same failure is in `design.md` ▸ *Interface tells*.
+
 ### Do not over-correct
 
 This is a real failure in the other direction, and it produces prose that is stilted rather than

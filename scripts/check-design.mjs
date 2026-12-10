@@ -82,6 +82,9 @@ const RULES = [
   { id: 'greeting-headline', src: 'U', re: /<h[12][^>]*>\s*(Bienvenue|Welcome|Bonjour|Hello)\b/i },
   { id: 'wordy-placeholder', src: 'U', re: /placeholder=["'][^"']*(\.\.\.|…)["']/ },
   { id: 'nested-radius-pill', src: 'U', re: /border-radius:\s*(999|9999|100)px/ },
+  { id: 'template-purple', src: 'LLM UI smells (birep)', re: /#(6366f1|8b5cf6|7c3aed|a855f7|4f46e5|818cf8)\b|\b(bg|from|to|via|text|border)-(indigo|violet)-[1-9]00\b/i },
+  { id: 'glass-blur', src: 'LLM UI smells (birep)', re: /backdrop-filter:\s*blur|backdrop-blur/ },
+  { id: 'eyebrow-furniture', src: 'LLM UI smells (birep)', re: />\s*(\/\/\s*[A-Z]|0\d\s*(—|–|\/\/|\.)\s*[A-Z]{3})/ },
 ];
 
 // The DESIGN.md tokens: in stylesheets and templates only, and only for the kinds of token it declares.

@@ -10,6 +10,14 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-10 · MINOR · Interface tells: eyebrows, fake status badges, leaked context
+The design and voice guides now name the habits a model brings to a screen: a tag line above every heading,
+a pulsing badge on a state that never changes, cards inside cards, the indigo template palette and its
+cream-and-serif counterpart, and copy that explains how the tool was built or labels a button with an
+instruction. `check-design` flags three of them (`template-purple`, `glass-blur`, `eyebrow-furniture`).
+**What you need to do:** nothing; your next design check may list a few lines to clean up
+(`source/brand/design.md` ▸ *Interface tells*, `source/brand/voice.md` ▸ *In an interface*).
+
 ## 2026-12-09 · MINOR · Installing at another organization: what the first week teaches
 `docs/helping-another-organization.md` now has the questions the first meeting must settle (where data and code may
 live, which side is the source of truth, network, platform readiness), the intranet's first version (views by role,

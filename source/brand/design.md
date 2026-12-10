@@ -34,6 +34,35 @@ beside its tokens, with what was inferred rather than given marked *to confirm*.
 - Motion is subtle and purposeful, or absent. Never bouncy by default.
 - A new component or template gets the Laws of UX pass once, on the running screen, then a `ux-pass:` stamp: `source/formats/webapp.md` ▸ *The Laws of UX pass*.
 
+## Interface tells: every flourish needs a motive
+
+A camera move that follows nothing is the director showing off. The interface equivalent is a
+flourish that tells the user nothing: where they are, what changed, what to do next. These are the
+ones a model adds by default, because they are the average of every template it has read. Before
+shipping a screen, each one has to name its reason, or it goes.
+
+- **Eyebrows.** A small uppercase, tracked or monospace line above a heading (`01 — OVERVIEW`,
+  `// SYSTEM STATUS`) that repeats or decorates the heading under it. Delete it. Mono and numbers
+  are for real output, codes and serial numbers. A deck's section kicker is the one licensed use
+  (`source/formats/deck.md`).
+- **Fake telemetry.** A badge or a pulsing dot on a state that is normal and permanent: `Active` on a
+  signed-in profile, `Live`, `Synced` or `Verified` on a static page. A badge marks an exception
+  (`Disconnected`, `Error`, `Syncing, 3 left`), and only something in flight moves.
+- **Cards in cards.** Every block in a bordered rounded box, boxes inside boxes, a grid of twelve
+  identical cards, a coloured tab sticking out of a card's top edge. Space, a rule and type size
+  separate content; a box is for a thing the user can pick up or act on as one.
+- **The template palette.** Indigo or violet primary (`#6366f1`, `#8b5cf6`), a 135° gradient,
+  blurred blobs or glass behind the content. The tokens decide the colours; a gradient needs the
+  same reason as any other flourish.
+- **The tasteful default.** Fleeing the purple lands on the next average: cream paper, a
+  high-contrast editorial serif with a mono, terracotta or sage, `//` on headings. It is just as
+  generic. The look follows the product and its readers, which is what the *Philosophy* above is for.
+- **Emoji as icons.** None in a heading, a button or a navigation item. An icon comes from one
+  single-weight set and adds meaning the label does not already carry.
+
+The test: if an element only shows that its maker knew how to build it, delete it. The words on the
+screen have their own list: `voice.md` ▸ *In an interface*.
+
 ## Charts and tables
 
 The kit has no chart library: a simple chart is inline SVG or a few divs, which keeps a page or deck
@@ -113,7 +142,7 @@ with a baseline like the rest: what exists stays listed, a new drift fails, and 
 
 ## Sources and licences
 
-*Thresholds in numbers*, `scripts/check-design.mjs` and the `design-pass` skill adapt two open works; the checks are
+*Thresholds in numbers*, *Interface tells*, `scripts/check-design.mjs` and the `design-pass` skill draw on three works; the checks are
 re-expressed, not copied. Details and changes: `scripts/check-design.NOTICE.md`.
 
 - **impeccable**, by Paul Bakaus, <https://github.com/pbakaus/impeccable>, Apache License 2.0. Its deterministic
@@ -121,6 +150,8 @@ re-expressed, not copied. Details and changes: `scripts/check-design.NOTICE.md`.
   tuned and brand exceptions added. Not an official port, not endorsed.
 - **unslop**, by Damir Sokolovsky (heydamir), <https://github.com/heydamir/unslop>, CC BY 4.0. Signs from its
   `references/signs.md` were shortened and turned into checks and thresholds.
+- **LLM UI Smells**, a Gist by birep, <https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb>. Its
+  catalogue of interface smells informed *Interface tells* and three checks; ideas only, no text copied.
 
 ## Accessibility baseline
 
