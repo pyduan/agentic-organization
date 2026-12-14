@@ -57,6 +57,16 @@ test('a background command or a subagent covers everything after it started', ()
   }
 });
 
+test('a subagent that can only read does not claim a neighbour\'s later change', () => {
+  const t0 = Date.parse('2026-10-01T10:00:00Z');
+  const now = t0 + 3600000;
+  const late = [{ repo: 'notes', path: 'late.md', mtime: t0 + 1800000 }];
+  const lookup = windows(transcript([[t0, t0 + 100, 'Agent', { subagent_type: 'web-fetch', prompt: 'read a page' }]]), now);
+  assert.equal(attribute(late, lookup).mine.length, 0);
+  const writer = windows(transcript([[t0, t0 + 100, 'Agent', { subagent_type: 'general-purpose', prompt: 'x' }]]), now);
+  assert.equal(attribute(late, writer).mine.length, 1, 'a subagent that may write still covers it');
+});
+
 test('without a baseline, a deleted file is this session\'s only if one of its calls named it', () => {
   const t0 = Date.parse('2026-10-01T10:00:00Z');
   const spans = windows(transcript([[t0, t0 + 100, 'Bash', { command: 'git rm drafts/old-brochure.md' }]]), t0 + 1000);

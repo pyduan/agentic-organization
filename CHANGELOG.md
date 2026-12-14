@@ -10,6 +10,12 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-14 · MINOR · The end-of-session check no longer blames a web lookup for a neighbour's files
+A read-only subagent (`web-fetch`, and the brand-voice agents that only read) launched early in a session kept that
+session "possibly writing" until the end, so every file another session wrote afterwards was listed as its own, turn
+after turn. Those subagents now count as reads; any other subagent still covers what follows it.
+**What you need to do:** nothing.
+
 ## 2026-12-10 · MINOR · Interface tells: eyebrows, fake status badges, leaked context
 The design and voice guides now name the habits a model brings to a screen: a tag line above every heading,
 a pulsing badge on a state that never changes, cards inside cards, the indigo template palette and its
