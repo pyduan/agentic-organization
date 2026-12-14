@@ -44,6 +44,12 @@ const SLACK = 2000;
 const KEEP_MS = 14 * 24 * 3600 * 1000;
 // Tools that cannot write a file: their calls are not spans in which this session wrote anything.
 const READ_ONLY = new Set(['Read', 'Grep', 'Glob', 'LS', 'WebFetch', 'WebSearch', 'ToolSearch', 'AskUserQuestion']);
+// Subagents whose whole toolset only reads (no Bash, Edit or Write): one of them cannot have
+// written a file, so it does not hold the session's span open until now. Without this, a single
+// web lookup made early in a session claimed every file a neighbouring session wrote for the
+// rest of the day (2026-12-14: a session was blamed, turn after turn, for another
+// session's app). Any other subagent type still counts as possibly writing.
+const READ_ONLY_AGENTS = new Set(['web-fetch', 'brand-voice:content-generation', 'brand-voice:quality-assurance']);
 // Inputs that are prose (a file's new content, a subagent's brief): a folder named there was
 // written about, not written to.
 const PROSE = new Set(['content', 'old_string', 'new_string', 'new_source', 'prompt', 'description']);
@@ -74,6 +80,7 @@ export function windows(transcript, now = Date.now()) {
   const out = [];
   for (const [id, c] of calls) {
     if (READ_ONLY.has(c.name)) continue;
+    if ((c.name === 'Agent' || c.name === 'Task') && READ_ONLY_AGENTS.has(c.input.subagent_type)) continue;
     const background = c.input.run_in_background === true || c.name === 'Agent' || c.name === 'Task';
     const end = background || !ended.has(id) ? now : ended.get(id);
     out.push({ start: c.start - SLACK, end: end + SLACK, text: strings(c.input).join('\n') });
