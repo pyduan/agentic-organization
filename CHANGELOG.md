@@ -10,6 +10,16 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-15 · MAJOR · Setting up on your own
+
+Your agent asks where documents may live, who can see the intranet and how a correction reaches
+it. The setup check flags missing approvers and connectors still marked as recommendations.
+
+When several sessions work together, the agent also asks before saving files selected by a search.
+
+**What you need to do:** Say “check my setup” if you already use the kit. Confirm any pending
+choices with the person responsible. You can keep your existing setup.
+
 ## 2026-12-10 · MINOR · Interface tells: eyebrows, fake status badges, leaked context
 The design and voice guides now name the habits a model brings to a screen: a tag line above every heading,
 a pulsing badge on a state that never changes, cards inside cards, the indigo template palette and its

@@ -33,7 +33,7 @@ import {
   exec, gitOut, ok, warn, fail, info, tools, github, identity, repos, conflicts, runChecks, report,
 } from '../lib/setup-checks.mjs';
 import { plan as workspacePlan, Stop } from './install-workspace.mjs';
-import { approvalTable, DATED, setupStage } from '../lib/setup-stage.mjs';
+import { approvalTable, settled, setupStage } from '../lib/setup-stage.mjs';
 import * as workspaceSync from './workspace-sync.mjs';
 
 export { report, approvalTable };
@@ -118,15 +118,15 @@ const readText = (file) => { try { return readFileSync(file, 'utf8'); } catch { 
 
 /** STACK.md: has every row been approved, with a date, by someone? */
 async function stack(root, { template }) {
-  const fix = 'say "walk the stack with me": the setup skill (step 1) takes each row to a yes or a change, dated';
+  const fix = 'say "walk the stack with me": the setup skill (step 1) takes each row to a decision with a date and @handle';
   const text = readText(join(root, 'STACK.md'));
   if (text === null) return warn('there is no STACK.md, so nothing records what runs on what or who chose it', 'update the kit, which brings STACK.md, then ' + fix.slice(4));
   const t = approvalTable(text);
   if (!t || !t.rows.length) return warn('STACK.md has no table of bricks', fix);
   if (!t.hasColumn) return warn('STACK.md has no Approved column, so no row says who chose it and when', fix);
-  const open = t.rows.filter((r) => !DATED.test(r.Approved));
+  const open = t.rows.filter((r) => !settled(r));
   if (template) return info(`the template itself: its ${t.rows.length} rows are proposals an organization approves`);
-  if (!open.length) return ok(`${t.rows.length} row(s), each approved with a date`);
+  if (!open.length) return ok(`${t.rows.length} row(s), each approved with a date and @handle`);
   return warn(`${open.length} of ${t.rows.length} row(s) not approved yet: ${open.map((r) => r.Role || r[t.head[0]]).join(', ')}`, fix);
 }
 
@@ -152,14 +152,14 @@ const rowNames = (cell) => [String(cell).split('(')[0], ...[...String(cell).matc
 
 /** CONNECTORS.md against the servers configured on this machine. */
 async function connectors(root, { template, home }) {
-  const fix = 'say "walk the connectors with me": the setup skill (step 1) takes each row to a yes or a change, dated';
+  const fix = 'say "walk the connectors with me": the setup skill (step 1) takes each row to a decision with a date and @handle';
   const text = readText(join(root, 'CONNECTORS.md'));
   if (text === null) return warn('there is no CONNECTORS.md, so nothing says which connectors the agent may use, or how far', 'update the kit, which brings CONNECTORS.md, then ' + fix.slice(4));
   const t = approvalTable(text);
-  if (!t || !t.hasColumn) return warn('CONNECTORS.md has no table with an Approved column', fix);
+  if (!t?.rows.length || !t.hasColumn) return warn('CONNECTORS.md has no populated table with an Approved column', fix);
   const rows = t.rows.map((r) => ({
     label: r.Connector || r[t.head[0]], names: rowNames(r.Connector || r[t.head[0]]),
-    status: norm(r.Status), approved: DATED.test(r.Approved),
+    status: norm(r.Status), approved: settled(r, true),
   }));
   const servers = configuredServers(root, { home });
   const rowFor = (name) => rows.find((r) => r.names.some((n) => n && (norm(name).includes(n) || n.includes(norm(name)))));
@@ -167,10 +167,10 @@ async function connectors(root, { template, home }) {
   for (const [name, where] of servers) {
     const r = rowFor(name);
     if (!r) unlisted.push(`${name} (${where})`);
-    else if (r.status === 'notallowed' && r.approved) forbidden.push(`${name} (${where})`);
-    else if (!r.approved || !['authorized', 'recommended'].includes(r.status)) pending.push(`${name} (${where})`);
+    else if (r.status === 'notallowed') forbidden.push(`${name} (${where})`);
+    else if (!r.approved || r.status !== 'authorized') pending.push(`${name} (${where})`);
   }
-  const unseen = rows.filter((r) => r.approved && ['authorized', 'recommended'].includes(r.status)
+  const unseen = rows.filter((r) => r.approved && r.status === 'authorized'
     && ![...servers.keys()].some((n) => rowFor(n) === r)).map((r) => r.label);
   const unsettled = rows.filter((r) => !r.approved).length;
   if (forbidden.length) return fail(`configured although CONNECTORS.md does not allow it: ${forbidden.join(', ')}`, 'remove it from that settings file (claude mcp remove <name>), or change the row with the owner first');

@@ -39,7 +39,22 @@ go constrains rows of the stack, and the others become rules in `AGENTS.md`, `OR
 
 ## 1. The stack and the connectors, row by row
 
-The first thing you do with the owner. `STACK.md` lists what runs on what: one row per brick, its
+Use the same questions with or without a helper. Read
+`docs/helping-another-organization.md` ▸ *What the first meeting must settle* and *Living sources
+from the first week*. On a restart, read the decisions and check what changed before asking again.
+
+Open the first storage row with “Who can decide where our code lives? Can the same people and
+services see the documents we work on?” Apply the answer to imports, backups and what a build
+publishes. Until the right person settles it, use invented material for the preview and hold any
+affected transfer. Check network requirements and actual workspace permissions before relying
+on a service. Keep going on unrelated choices.
+
+Track the installation in the approved private space. For a team that wants project tracking, use the `projects` skill for
+`projects/setup/`. Otherwise keep open items in the existing to-do list. Give each
+unresolved choice a dated `#decide` with an owner. Record confirmed answers and their scope in
+`source/decisions.md`. An opinion from someone else stays proposed.
+
+`STACK.md` lists what runs on what: one row per brick, its
 state and its way out. Walk it with them **one row at a time**, in plain words: what the brick does
 for them, what the kit proposes, what it costs, and how they would leave it. Then ask for a yes or a
 change. Do not hand them the table to approve in one go: a table approved whole was not read.
@@ -58,8 +73,14 @@ Hold the rule at the end of `STACK.md`: an account in a person's name is not an 
 account. When the default is a fresh Cloudflare account, it is a fresh one in the organization's
 name, with two administrators.
 
-**Then `CONNECTORS.md`, the same way.** One row per connector or MCP server: what it would read,
-how far, and who approves it. Propose the kit's defaults in plain words: a one-off import of their
+**Then `CONNECTORS.md`, the same way.** Ask each person where they make the next correction
+to a document they use. For each ongoing source, record in the setup notes who edits the original,
+which copy wins, what the repo keeps and when a change will appear. If a wiki governs the original,
+keep a dated reference or approved snapshot here. Never promise automatic refresh after a one-off
+import. Offer a manual drop for uncovered sources. Repeat this question when a new person joins.
+
+Give each connector or MCP server a row describing what it would read, how far and who approves
+it. Set it to *authorized* only for the scope approved. A recommendation remains open. Propose the kit's defaults in plain words: a one-off import of their
 history, limited to one person's mailbox, a date range or a folder, then disconnected; and, day to
 day, an inbox for the agents that people copy in on what the agent should see, rather than the agent
 reading anyone's whole mailbox. Each row ends with a status and, once they say yes, the date and
@@ -87,13 +108,18 @@ project, and they are dated.
 
 ## 2. The intranet, built and published
 
-Straight after the stack, before the interview. The intranet is the private home page of the
+Straight after the stack, before the interview. If the host, data location or audience still
+needs approval, stop at a local preview with invented examples. Resume publication only after
+those decisions are recorded. The intranet is the private home page of the
 organization (`source/formats/dashboard.md`): a banner with a quickstart and how the system works,
 then where projects stand, who waits on what, and the tools. On day one its dashboards are empty,
 and its empty state tells the owner how to fill them; that is expected, and the banner is the point.
 
 1. **Who may open it.** Their own address, plus anyone they name, one per line in
-   `apps/dashboard/access.txt`. That file is the whole grant.
+   `apps/dashboard/access.txt`. Everyone listed can open the whole intranet. Ask what each person
+   needs to see first. For someone who needs only one page, use a separately protected page
+   (`source/formats/webapp.md` ▸ *Opening a page to someone outside the organization*).
+   Hiding a menu item leaves its URL reachable.
 2. **The banner, in their words.** Read `source/content/intranet-home.md` with them. Translate it
    into their language if it is not English, and change what does not fit (a team that works in
    Slack says so in the quickstart). Its title stays generic ("Quickstart", or their word for
@@ -112,6 +138,8 @@ and its empty state tells the owner how to fill them; that is expected, and the 
 5. **Verify from outside**: the URL with a cache-buster, from a browser that is not signed in, must
    answer a login redirect or a `403`. A `200` is an incident. Then sign in with them once, so they
    see the page and the one-time code.
+   For narrower grants, verify both sides with an authorized test identity. Open the intended
+   page and try a direct link outside its scope. Withhold the grant if isolation is unverified.
 6. **Record it.** The URL goes in `brief.md` under derivatives and in the *Private pages* row of
    `STACK.md`; their bookmark is the page they will open tomorrow. `node scripts/setup-status.mjs`
    then reads that address and its *Intranet* row turns green only behind a sign-in.
@@ -132,7 +160,7 @@ the seed does not cover.
 Establish, in the owner's own words:
 
 - Who they are and what this site is for (the elevator pitch, the audience, what a visitor should do).
-- **One repo or several?** Default to one, with folders. Only reach for a second when someone
+- **One repo or several?** Respect the storage split from step 1. Otherwise default to one, with folders. Only reach for a second when someone
   should see one and not the other, or when one of them serves a public surface and the other holds
   private material. `docs/one-repo-or-several.md` has the three questions and, if a split is real,
   the rules that keep a constellation from drifting. Do not split because the work has several
@@ -145,7 +173,7 @@ Establish, in the owner's own words:
 - **Seed `source/decisions.md` from the interview, and say that you will keep it.** The choices made
   in this conversation — the positioning, the audience, what was deliberately left out, anything the
   owner ruled out and why — are decisions, and they are the ones most likely to be re-opened by a
-  future session that was not in the room. Write them in as the first dated entry before the
+  future session that was not in the room. Add them to the dated decisions from step 1 before the
   interview fades. Then tell the owner, in one sentence, what the file buys them: *"Anything we
   settle goes in here, so no future session reopens it and you never argue for the same choice
   twice."* Maintaining it is on by default; an owner who does not want it says so.
@@ -178,7 +206,7 @@ Establish, in the owner's own words:
   launches: the `projects` skill, a folder per project with its charter, decisions and files)?
   And *do you manage people and want help with 1:1s and priorities* (the `team` skill; its data
   stays in a gitignored, local-only folder and never leaves the machine — say that sentence, it's
-  the reason to trust it)? Yes activates the module now (create its folder per the skill); no
+  the reason to trust it)? If already active, skip the question. Yes activates the module now (create its folder per the skill); no
   costs nothing, and saying "start tracking project X" or "sync my team" later activates it then.
   Projects are what fill the intranet's dashboards, so a yes is also the moment to track the first
   one together and rebuild the intranet: the owner sees their work appear on the page they now have.
@@ -287,6 +315,10 @@ with them on real material and show the result. Every correction they make goes 
 the same session, so the second run needs none of them; say that sentence, because it is what they
 will hold you to. A recipe that needs a connector uses an approved row of `CONNECTORS.md`, and one
 that should run on its own is offered as a routine in step 10, its method left in the recipe.
+
+Trace one item from its original to the view the person opens. Have them point out where
+they would correct it. Verify a correction on a sample through the agreed refresh path and show
+when the view last changed. If the change never arrives, record the gap and who owns it.
 
 If a seed carried this task (`source/seed.md`), start from its draft and confirm it with the owner.
 

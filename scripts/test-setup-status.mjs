@@ -165,10 +165,29 @@ const CONNECTORS = [
   '# Connectors', '', '<!-- | a | comment | -->',
   '| Connector | Status | What for, and how far | Who approves | Approved |', '|---|---|---|---|---|',
   '| Gmail | authorized | one-off import | @sam | 2026-10-30 @sam |',
-  '| Google Drive (`gdrive`) | recommended | named folders | @sam | 2026-10-30 @sam |',
+  '| Google Drive (`gdrive`) | authorized | named folders | @sam | 2026-10-30 @sam |',
   '| Notion | to decide | export | @sam | |',
   '| Third-party WhatsApp servers (`whatsapp`) | not allowed | none | @sam | 2026-10-30 @sam |', '',
 ].join('\n');
+
+test('a date alone or a proposal cannot advance setup or clear a configured connector', async () => {
+  const area = scratch();
+  try {
+    writeFileSync(join(area.org, 'STACK.md'), STACK(['2026-10-30', '2026-10-30 @sam']));
+    assert.equal(setupStage(area.org).stack, 1);
+    assert.equal(byId(await only(area, ['stack'], { template: false }), 'stack').level, 'warn');
+    writeFileSync(join(area.org, '.mcp.json'), JSON.stringify({ mcpServers: { gmail: {} } }));
+    for (const row of ['recommended | 2026-10-30 @sam', 'to decide | 2026-10-30 @sam',
+      'unknown | 2026-10-30 @sam', 'authorized | 2026-10-30', 'authorized | @sam']) {
+      writeFileSync(join(area.org, 'CONNECTORS.md'),
+        `| Connector | Status | Approved |\n|---|---|---|\n| Gmail | ${row} |\n`);
+      assert.equal(setupStage(area.org).connectors, 1, row);
+      const c = byId(await only(area, ['connectors'], { template: false, home: area.top }), 'connectors');
+      assert.equal(c.level, 'warn', row);
+      assert.match(c.detail, /listed, not approved: gmail/);
+    }
+  } finally { rmSync(area.top, { recursive: true, force: true }); }
+});
 
 test('connectors: names only, a configured server without an approved row is orange, a forbidden one red', async () => {
   const area = scratch();

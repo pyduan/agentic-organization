@@ -291,7 +291,11 @@ brackets filled from the repositories:
    what the workshop taught, the next steps with names, the joining prompt. Attribute actions by
    what was said, not by whose account was on the call: a borrowed laptop puts every action under
    the wrong name.
-2. **The kit learns, without them.** Every method the day surfaced goes into the kit (its quick
-   start, its troubleshooting, its changelog) with no name, no client and no figure of theirs.
+2. **Replay the workshop without the helper.** For each intervention, ask what the agent would
+   have done alone. Turn a reusable intervention into a question or check immediately before
+   the step it changes in `.claude/skills/setup/SKILL.md`. If it happens before the agent starts,
+   change the install prompt instead. Link to the rule from the other route. Test with a fictional
+   owner who can decide and one who cannot, then announce the change in the kit changelog.
+   Keep their answers and their particular tools out of the kit.
 3. **A document you made for them is an example, never a cadence you promise.** Showing a weekly
    report you drafted once commits them to nothing, and the guide says so.

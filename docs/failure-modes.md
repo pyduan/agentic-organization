@@ -498,7 +498,10 @@ single session, and they get likelier exactly when work goes well.
 - <a id="staged-belongs"></a>**A file left staged belongs to whoever commits next.** Test: stage
   right before committing; `git checkout <ref> -- <file>` counts as staging.
 - <a id="read-staged-diff"></a>**Reading the staged diff is the guard, not staging by path.** Test:
-  the body of `git diff --cached`, unfiltered, was read before the commit; a move lands in one commit.
+  read the full `git diff --cached` before committing. Match each hunk to an edit that succeeded
+  in this session. A search result gives no ownership, even for a file you also changed. If a
+  line belongs to someone else, replay only your own edits in a clean worktree. Leave their
+  checkout intact. A move lands in one commit.
 - <a id="head-moves"></a>**`HEAD` can move between the reading and the commit.** Test: commit from
   your own worktree, and `git log -2` before the push shows the parent you started from.
 - <a id="stash-shared"></a>**The stash is shared too.** Test: no stash in a shared checkout.

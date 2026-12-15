@@ -173,6 +173,11 @@ imported through approved connectors only, each import scoped), and the owner's 
 built as a recipe the repository keeps; the guides and the site come after. A seeded repository's
 service lines are settled in the stack walk, its other lines at the start of the interview.
 
+Self-service setup uses the workshop questions at the storage and connector rows, checks who
+may see the whole intranet and traces a correction from its source to the first working view.
+**Why:** 2026-12-15. A helper used to catch decisions that an owner installing alone could miss.
+The setup check now requires a date and @handle, and only an authorized connector counts as usable.
+
 ### One install prompt, and scripts that end where it does
 `QUICKSTART.md` ▸ *Install, in one paste* is the kit's one install prompt; `README.md` and
 `SETUP.md` link to it, and `docs/helping-another-organization.md` adapts it in the same order for a
@@ -244,7 +249,10 @@ from `repeat_of` on every run so it cannot go stale as a list in a guide would (
 Hooks hold a message leaving in someone's name for a person's yes, refuse to end a turn on an
 unchecked claim, and check every repository for unsaved work at the end, counting a commit pushed
 to a side branch as undelivered until main has it. Opted in, they also hold a
-commit carrying a trailer the project forbids. They ask before `git add -A`, `git commit -a` or
+commit carrying a trailer the project forbids. In attended sessions the shared index guard also
+flags `git add -u` and common generated file lists (command substitution, pathspec files and
+`xargs git add`). A search can pick up another session's work, even in a file both edited.
+The prompt asks for the full staged diff. They ask before `git add -A`, `git commit -a` or
 `git stash`, which reach into the index every session in a clone shares (opt-out:
 `"sharedIndex": false`). They can refuse a sentence in another language than
 the owner's, including the narration between tool calls. A success claim is judged on the call

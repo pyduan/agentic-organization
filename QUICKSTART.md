@@ -264,8 +264,9 @@ The install scripts open it for you; otherwise open `~/Projects` in the Code tab
 my organization"**. The agent starts with two short steps. It walks you through `STACK.md` one row at
 a time (where things are stored, published and protected, and how you would leave each service),
 then `CONNECTORS.md` (which of your mail, files and chat it may read, for what, and how far), and
-records your yes or your change against each row, dated. Then it builds your **intranet** and
-publishes it behind a sign-in: a private home page whose banner says how to work with the agent and
+records who decided each point and when. It asks where your documents may live and where you
+correct them. If an approval is missing, you can still preview with examples. Once hosting and
+access are settled, it publishes your **intranet** behind a sign-in, a private home page whose banner says how to work with the agent and
 how the system works, with your projects and tools below it as they arrive.
 
 If someone prepared your repository before the day, the agent confirms what they wrote with you

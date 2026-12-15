@@ -10,6 +10,12 @@ into a report that keeps only the general lesson of each entry, with nothing abo
 clients, your documents or your amounts. Send it. It's the most useful of the three, because it
 says what broke in real use and nothing else does.
 
+When reviewing cumulative reports, compare incident IDs across editions. State which period
+you read and distinguish who caught the mistake from what might prevent it next time. Reproduce
+a recurring failure with invented inputs. Check what the kit already says and what the agent
+actually does. If the missing step belongs at installation, replay it without a helper
+(`docs/helping-another-organization.md` ▸ *After the day, the same day*). Keep the reports private.
+
 **A pack.** A skill, a script or an app your project built and already runs, which another
 organization could install. It goes in `packs/<slug>/` with its `pack.json`
 ([`source/formats/pack.md`](source/formats/pack.md)) and arrives as a pull request. It starts

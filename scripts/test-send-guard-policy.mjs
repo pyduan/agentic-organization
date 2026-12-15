@@ -61,6 +61,10 @@ test('a git command that sweeps or rewrites the shared index is named; one that 
   const sweeps = {
     'git add -A': 'git add -A', 'cd site && git add --all && git commit -m x': 'git add --all', 'git add .': 'git add .',
     'git -C ../site add -A': 'git -C ../site add -A', 'git commit -am "fix"': 'git commit -am', 'git commit -a -m x': 'git commit -a',
+    'git add $(git diff --name-only)': 'git add generated paths',
+    'git add -u': 'git add -u', 'git add --update': 'git add --update',
+    'git add --pathspec-from-file=names': 'git add generated paths',
+    'git diff --name-only -z | xargs -0 git add --': 'git add generated paths',
     'git stash': 'git stash', '(cd site; git stash pop)': 'git stash',
   };
   for (const [cmd, named] of Object.entries(sweeps)) assert.equal(sharedIndex(cmd), named, cmd);
@@ -79,6 +83,8 @@ test('the shared-index question is asked when attended, and a project can turn i
   assert.equal(j.permissionDecision, 'ask');
   assert.match(j.permissionDecisionReason, /`git add -A` works on the index every session in this clone shares/);
   assert.match(j.permissionDecisionReason, /"sharedIndex": false/);
+  assert.match(j.permissionDecisionReason, /git diff --cached`/);
+  assert.doesNotMatch(j.permissionDecisionReason, /--stat/);
   assert.equal(run(add, { CLAUDE_CODE_SESSION_ATTENDED: '0' }, dir), 'none', 'nobody to ask');
   writeFileSync(join(dir, '.claude', 'turn-checks.json'), JSON.stringify({ sharedIndex: false }));
   assert.equal(run(add, {}, dir), 'none');

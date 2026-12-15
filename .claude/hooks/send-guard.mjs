@@ -156,8 +156,11 @@ export function sharedIndex(command) {
   const cmd = String(command || '').replace(/<<-?\s*'?(\w+)'?[\s\S]*?\n\1\b/g, ' ')
     .replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""');
   const git = '(?:^|[;&|(]\\s*|\\bthen\\s+|\\bdo\\s+)\\s*git\\b(?:\\s+-[Cc]\\s+\\S+|\\s+--?[\\w-]+(?:=\\S+)?)*\\s+';
+  // A generated list can select a neighbour's files. Never echo its contents in the prompt.
+  if (new RegExp(git + 'add\\b[^;&|\\n]*?(?:\\$\\(|--pathspec-from-file\\b|`)', 'm').test(cmd)
+      || /(?:^|[;&|\n])\s*xargs\b[^;&|\n]*?\s+git\s+add\b/.test(cmd)) return 'git add generated paths';
   const rules = [
-    [`${git}add\\b[^;&|\\n]*?\\s(?:-A|--all|-[a-zA-Z]*A[a-zA-Z]*|\\.)(?=\\s|$|[;&|)])`, 'git add'],
+    [`${git}add\\b[^;&|\\n]*?\\s(?:-A|-u|--update|--all|-[a-zA-Z]*A[a-zA-Z]*|\\.)(?=\\s|$|[;&|)])`, 'git add'],
     [`${git}commit\\b[^;&|\\n]*?\\s(?:-[a-zA-Z]*a[a-zA-Z]*|--all)(?=\\s|$|[;&|)])`, 'git commit -a'],
     [`${git}stash\\b(?!\\s+(?:list|show)\\b)`, 'git stash'],
   ];
@@ -247,7 +250,8 @@ if (isMain) {
         permissionDecisionReason:
           `\`${sweep}\` works on the index every session in this clone shares: it can stage, commit or stash ` +
           'files another session is still writing. Stage the paths this change touched by name ' +
-          '(`git add path/a path/b`, then `git diff --cached --stat`), and never stash in a shared checkout. ' +
+          'and read the full `git diff --cached`. Another session can edit the same file. If any line is ' +
+          'unfamiliar, isolate your edits in a separate worktree. Never stash in a shared checkout. ' +
           'Approve only if no other session works in this clone. A project where one session works at a time ' +
           'turns this off: "sharedIndex": false in .claude/turn-checks.json.',
       },
