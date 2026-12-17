@@ -39,9 +39,9 @@ Find every row that matches the task at hand and read those files before produci
 
 ## Working rules
 
-- **Work directly on `main`.** Pushing publishes: Cloudflare Pages rebuilds the live site on every push. This solo mode is the default. If a second regular contributor appears, propose switching to branches and pull requests and update this file accordingly.
+- **Branches + pull requests.** This project has more than one regular contributor, so changes are proposed, not pushed straight to `main`. For any change: create a branch, commit to it, push the branch, and open a pull request. Cloudflare Pages only rebuilds the live site when `main` changes, so nothing goes live until a PR is merged. **Eric reviews and merges every PR**, including ones written with AI help, before it publishes. (Solo mode — pushing directly to `main` — was the original default for a single owner; it's no longer in effect now that a second regular contributor has joined.)
 - **Verify before publishing.** Run the site locally (`npm run dev` inside `site/`), look at the actual result at mobile width (~390px) and desktop, and show the owner a screenshot or the local URL whenever the change is visual.
-- **Then publish without being asked.** Stage the files you touched explicitly by name (never a blind `git add -A`), commit with a clear message, push, and confirm the live site updated. Tell the owner in plain words: "saved and published". Pause for approval only when a change is destructive, irreversible, or you are genuinely unsure it's what they meant.
+- **Then propose without being asked.** Stage the files you touched explicitly by name (never a blind `git add -A`), commit with a clear message, push the branch, and open a pull request against `main`. Tell the owner in plain words: "saved and opened a pull request — Eric still needs to merge it to go live". Pause for approval only when a change is destructive, irreversible, or you are genuinely unsure it's what they meant.
 - **Tokens only.** Every color, font, and spacing value comes from `source/brand/tokens.css`. If a design needs a value that doesn't exist, add the token first, then use it.
 - **Inbox protocol.** `source/inbox/` is the owner's drop zone and it can be messy. Process everything in it: file texts and data into `source/content/`, originals into `source/brand/assets/`, then act on what was asked and leave the inbox empty. Details in `source/inbox/README.md`. **The same holds for any external tool** the owner works in (a shared Drive, Notion, Dropbox, their Desktop): treat it as *ingestion only*, raw human material to pull from, never the source of truth and never a place you write back into. The curated truth always lives in the repo, in Git.
 - **Never commit secrets, and keep sensitive content out of the repo.** No API keys, passwords, or personal data beyond what the site itself publishes. For material that shouldn't be public but is worth keeping and versioning (financial models, runway/funding figures, private notes, a draft not ready to share), don't rely on "just don't publish it": add it to `.gitignore` so it's never committed, pushed, or deployed, and keep it in a **local-only copy** — a git-ignored folder, or its own separate local repo on the owner's machine. The public repo stays shareable; the sensitive layer never leaves the machine.
@@ -51,7 +51,7 @@ Find every row that matches the task at hand and read those files before produci
 
 Before you finish (a hook will remind you if you forget):
 
-1. Everything committed and pushed, live site verified.
+1. Everything committed, pushed to its branch, and a pull request opened. If a prior PR of yours was merged this session, verify the live site updated.
 2. Run the reflection pass (`.claude/skills/reflect/SKILL.md`): fold any new preference, correction, or fact that surfaced this session into the right guide (`voice.md`, `design.md`, a format playbook, or `brief.md`), and prune anything those guides say that is now outdated.
 3. Tell the owner in one or two plain sentences what you published and what you saved for next time.
 
