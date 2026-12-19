@@ -276,6 +276,10 @@ and a non-empty `source/inbox/` with the age of its oldest item. It is silent ot
 six-week unfiled inbox note (2026-11-12) were both correctly recorded and both invisible.
 
 ### A workspace of repositories, and the fleet
+The workspace installer writes a shared `AGENTS.md` pointing to the router. Claude Code imports
+both guides. A custom manual stays in place and the installer reports missing routing instructions.
+Agents without hook support must check the safeguards manually.
+
 Repositories cloned side by side in one folder, kept current at session start and again before
 each message (fast-forward only, a clean checkout only, silent when nothing came); `ORGANIGRAM.md` maps
 them; `check-fleet` says which projects run the kit and how far behind each is.

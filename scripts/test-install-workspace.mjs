@@ -65,10 +65,14 @@ function runHooks(ws, event, input = {}, env = {}) {
 test('a fresh workspace gets both files, with the router named in them and every hook in exec form', () => {
   const { ws, router } = workspace();
   const steps = plan({ routerDir: router, home: home() });
-  assert.deepEqual(steps.map((s) => s.state), ['missing', 'missing']);
+  assert.deepEqual(steps.map((s) => s.state), ['missing', 'missing', 'missing']);
   apply(steps);
   const md = readFileSync(join(ws, 'CLAUDE.md'), 'utf8');
   assert.match(md, /^@acme-ops\/AGENTS\.md$/m);
+  assert.match(md, /^@AGENTS\.md$/m);
+  const shared = readFileSync(join(ws, 'AGENTS.md'), 'utf8');
+  assert.ok(shared.includes('Read `acme-ops/AGENTS.md`'));
+  assert.doesNotMatch(shared, /\{\{ROUTER\}\}/);
   assert.doesNotMatch(md, /\{\{ROUTER\}\}/);
   const settings = JSON.parse(readFileSync(join(ws, '.claude/settings.json'), 'utf8'));
   const hooks = Object.values(settings.hooks).flat().flatMap((g) => g.hooks);
@@ -79,7 +83,19 @@ test('a fresh workspace gets both files, with the router named in them and every
     assert.ok(file, `runs a file of the router: ${h.args[0]}`);
     assert.ok(existsSync(join(KIT, file[1])), `the kit ships ${file[1]}`);
   }
-  assert.deepEqual(plan({ routerDir: router, home: home() }).map((s) => s.state), ['current', 'current'], 'a second run changes nothing');
+  assert.deepEqual(plan({ routerDir: router, home: home() }).map((s) => s.state), ['current', 'current', 'current'], 'a second run changes nothing');
+});
+
+test('a local AGENTS.md is preserved and a missing route reported', () => {
+  const { ws, router } = workspace();
+  const file = join(ws, 'AGENTS.md');
+  writeFileSync(file, 'Local rules for other-acme-ops/AGENTS.md');
+  const steps = plan({ routerDir: router, home: home() });
+  assert.equal(steps.find(s => s.target === 'AGENTS.md').state, 'different');
+  apply(steps);
+  assert.equal(readFileSync(file, 'utf8'), 'Local rules for other-acme-ops/AGENTS.md');
+  writeFileSync(file, 'Local rules. Read acme-ops/AGENTS.md');
+  assert.ok(plan({ routerDir: router, home: home() }).every(s => s.state === 'current'));
 });
 
 test('a CLAUDE.md someone wrote is left alone, and one that imports the router counts as in place', () => {
@@ -280,7 +296,7 @@ test('from the workspace, every skill of the router and of the repos beside it i
 test('the session start says when the workspace\'s own files are out of date, and stops once they are not', () => {
   const { ws, router } = workspace();
   const sync = () => spawnSync(process.execPath, [join(router, 'scripts/workspace-sync.mjs'), 'sync', '--siblings', '--quiet'], { encoding: 'utf8' }).stdout;
-  assert.match(sync(), /workspace's own files are missing or out of date \(CLAUDE\.md, \.claude\/settings\.json\): run `node acme-ops\/scripts\/install-workspace\.mjs`/);
+  assert.match(sync(), /workspace's own files are missing or out of date \(CLAUDE\.md, \.claude\/settings\.json, AGENTS\.md\): run `node acme-ops\/scripts\/install-workspace\.mjs`/);
   apply(plan({ routerDir: router, home: home() }));
   assert.doesNotMatch(sync(), /out of date/);
   skill(router, 'reflect', 'End-of-session pass.');

@@ -132,7 +132,7 @@ for (const r of located) {
   const n = r.how === 'self' ? null : neighbour(r.dir);
   if (n?.problem) add('warn', id, n.problem);
   if (n?.level === 'none') {
-    add('info', id, `declares none in ${CONSENT_FILE}, so its CLAUDE.md is not read from here and its pointer home is not checked`);
+    add('info', id, `declares none in ${CONSENT_FILE}, so its manual is not read from here and its pointer home is not checked`);
   } else if (n && manualOf(n)) {
     const homeName = ((await originSlug(ROOT)) || basename(ROOT)).split('/').pop();
     const guide = n.measure(manualOf(n), (text) => ({
@@ -140,10 +140,10 @@ for (const r of located) {
       ownTable: /^\|\s*Repo\s*\|/im.test(text),
     }));
     if (!guide.pointsHome) {
-      add('warn', id, `its CLAUDE.md never mentions ${homeName} — add a "Where this repo sits" pointer so a session starting there knows which repo holds the shared guides and the map`);
+      add('warn', id, `its ${manualOf(n)} never mentions ${homeName} — add a "Where this repo sits" pointer so a session starting there knows which repo holds the shared guides and the map`);
     }
     if (guide.ownTable) {
-      add('warn', id, 'its CLAUDE.md contains its own repo table — that is a second copy of the map and will drift. Keep a pointer, delete the copy.');
+      add('warn', id, 'its manual contains its own repo table — that is a second copy of the map and will drift. Keep a pointer, delete the copy.');
     }
   }
 
@@ -164,7 +164,7 @@ for (const r of located) {
 // on every such neighbour asked owners to add other organizations' repos to their
 // own map, an alarm nobody could clear without making the map lie (reported
 // 2026-09-15). So it warns only when the neighbour says it belongs here, by naming
-// this repo in its CLAUDE.md, and otherwise just mentions it.
+// this repo in its manual, and otherwise just mentions it.
 const declared = new Set([ROOT, ...located.map((r) => r.dir).filter(Boolean)]);
 const homeName = ((await originSlug(ROOT)) || basename(ROOT)).split('/').pop();
 for (const s of await siblingRepos(WORKSPACE)) {
@@ -177,7 +177,7 @@ for (const s of await siblingRepos(WORKSPACE)) {
   const pointsHere = n.measure(manualOf(n), (guide) =>
     new RegExp(`\\b${homeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(guide));
   if (pointsHere) {
-    add('warn', basename(s.dir), `its CLAUDE.md points at ${homeName}, but ORGANIGRAM.md has no row for it — no session here will know it exists`);
+    add('warn', basename(s.dir), `its ${manualOf(n)} points at ${homeName}, but ORGANIGRAM.md has no row for it — no session here will know it exists`);
   } else {
     add('info', basename(s.dir), `another kit project sits beside this one (${s.slug || s.dir}); if it belongs to this organization, give it a row`);
   }

@@ -10,6 +10,7 @@
 // to give its parent folder a hand-made copy.
 //
 // This script gives the parent folder, from docs/workspace/ with this repo's folder name filled in:
+//   <parent>/AGENTS.md               shared workspace instructions
 //   <parent>/CLAUDE.md               sends the agent to this repo's AGENTS.md (an @import)
 //   <parent>/.claude/settings.json   runs this repo's hooks from the parent folder:
 //                                    SessionStart  own-changes (baseline), workspace-sync (clones,
@@ -43,7 +44,7 @@
 //   node scripts/install-workspace.mjs --check       say what is missing or out of date; change nothing
 //
 // A file exactly as some earlier version of the template rendered it is ours, and is refreshed.
-// A CLAUDE.md someone wrote is left alone; it is enough that it imports this repo's. A
+// Custom guides stay in place. For CLAUDE.md, it is enough that it imports this repo's. A
 // settings.json someone wrote gets the hooks it lacks, by script name, and loses only the hooks
 // pointing at a file this repo retired; everything else in it stays. One that is not valid
 // JSON is reported, never rewritten. A skill folder in the parent that is not a relay is
@@ -67,6 +68,7 @@ export class Stop extends Error {}
 export const FILES = [
   { template: 'docs/workspace/CLAUDE.md', target: 'CLAUDE.md' },
   { template: 'docs/workspace/settings.json', target: '.claude/settings.json' },
+  { template: 'docs/workspace/AGENTS.md', target: 'AGENTS.md' },
 ];
 
 export const render = (text, router) => text.split('{{ROUTER}}').join(router);
@@ -276,6 +278,12 @@ export function plan({ routerDir, home = homedir() }) {
     const have = readFileSync(path, 'utf8');
     if (have === want) return { ...step, state: 'current' };
     if (pastVersions(routerDir, template).some((t) => render(t, router) === have)) return { ...step, state: 'stale' };
+    if (target === 'AGENTS.md') {
+      const path = `${router}/AGENTS.md`;
+      const pointsHome = have.split(/[^A-Za-z0-9._/-]+/).some(word => [path, './' + path].includes(word.replace(/\.$/, '')));
+      return pointsHome ? { ...step, state: 'current' }
+        : { ...step, state: 'different', lacks: `a direction to read ${router}/AGENTS.md` };
+    }
     if (target === 'CLAUDE.md') {
       // Importing the manual directly, or the CLAUDE.md that points at it, both reach it.
       return have.includes(`@${router}/AGENTS.md`) || have.includes(`@${router}/CLAUDE.md`) ? { ...step, state: 'current' }
