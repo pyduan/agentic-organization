@@ -33,7 +33,25 @@ A rule only exists where it will be read: if it governs work done in another rep
 whole operational path, not its headline, verifying that the path you write actually exists over
 there.
 
-Then:
+## Reusable components
+
+When work produced or changed a tool, connector, workflow or test, check whether another
+project could use it independently. Skip one-off preferences and case-specific material.
+
+1. Look for an equivalent in the current project's approved catalogue. Update an existing
+   proposal instead of duplicating it. If there is no candidate, stop this check here.
+2. Keep the proposal in the project's own backlog. Record a generic purpose, interface,
+   dependencies, permissions, external effects, a fictional success case and a refusal case.
+   Mark it proposed, tested locally or blocked, with the evidence for that status.
+3. Check reuse rights separately for the method, implementation, assets and dependencies.
+   If unclear, keep the work here and flag the uncertainty. Never copy source material,
+   identifiers, configurations, credentials or conversations to another project.
+4. Tell the owner what could be reused. A transfer requires explicit approval and an
+   authorized destination. Verify the destination's policy in its own session before
+   adapting an abstract proposal. Publication is a separate decision.
+
+## Finish
+
 
 1. Make the edits. Small and surgical; don't rewrite guides wholesale.
 2. Commit and push everything (per the publish skill).

@@ -216,7 +216,9 @@ Before you finish:
    time, data touched — log it as an incident (`.claude/skills/feedback/SKILL.md`). The reflection
    above records the rule; this records the miss, which is what tells anyone whether the rules are
    working.
-4. Tell the owner in one or two plain sentences what you published and what you saved for next time.
+4. For significant work, check for reusable components using the reflection guide even if your
+   client has no automatic hooks. Keep proposals local until a transfer is explicitly approved.
+5. Tell the owner in one or two plain sentences what you published and what you saved for next time.
 
 This is what makes the system compound: feedback given once becomes a rule applied forever.
 

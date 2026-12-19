@@ -263,6 +263,8 @@ it used to miss (2026-11-14).
 A message from the owner that corrects the agent holds the turn until the lesson is written into
 a guide, the register or `decisions.md`, or the agent says it is a one-off; and every session
 that wrote is asked for the reflection once, saved or not.
+The closing checklist also asks agents to identify reusable tools. The reflection guide
+keeps candidates and tests in the local backlog until the owner approves a transfer.
 A git pre-push hook, installed by `install-workspace` in each repo with a check, runs
 `npm run check` offline before every push and refuses a failing one; the agent fixes it, never
 `--no-verify`.
