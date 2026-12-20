@@ -1,0 +1,21 @@
+{
+  "id": "pk-5ad9c3",
+  "name": "textes-juridiques-fr",
+  "title": "Textes juridiques FR et UE",
+  "description": "Le texte d'un acte européen (EUR-Lex) ou d'un article de code français (Légifrance), en ligne de commande, sans navigateur : texte consolidé, version du jour, historique des versions.",
+  "suits": "Une organisation dont l'agent doit citer un texte de loi ou un règlement européen et le lire avant de le citer, et qui se heurte aux blocages anti-robot des deux sites.",
+  "status": "proposed",
+  "requires": {
+    "kit": "2026-12-10",
+    "services": [
+      "CELLAR de l'Office des publications de l'UE (ouvert, sans compte)",
+      "Jeu LEGI de la DINUM sur Hugging Face (ouvert, sans compte)",
+      "API Légifrance sur PISTE (compte gratuit, optionnel)"
+    ],
+    "tools": ["uv"]
+  },
+  "adds": {
+    "scripts": ["textes-juridiques.py"]
+  },
+  "extractedFrom": "Un poste de travail où l'agent citait des articles de loi sans pouvoir les lire : les deux sites renvoient une page de contrôle anti-robot à toute requête hors navigateur. Rien n'était propre à l'organisation sauf l'emplacement des secrets, désormais lu dans l'environnement."
+}
