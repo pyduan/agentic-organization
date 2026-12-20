@@ -1,6 +1,6 @@
 ---
 name: reflect
-description: "End-of-session reflection: fold new preferences, corrections, and facts from this session into the guides, prune stale rules, then commit and push. Run before ending any session in which something was learned or changed; the Stop hook enforces it."
+description: "End-of-session reflection: fold new preferences, corrections, and facts from this session into the guides, prune stale rules, then save within the current permissions. Run before ending any session in which something was learned or changed."
 ---
 
 # Reflect
@@ -54,5 +54,5 @@ project could use it independently. Skip one-off preferences and case-specific m
 
 
 1. Make the edits. Small and surgical; don't rewrite guides wholesale.
-2. Commit and push everything (per the publish skill).
-3. Tell the owner, transparently and briefly, what you saved: "I noted in your voice guide that you prefer X, and updated the brief with Y." If the session produced nothing new, say nothing about reflection and just make sure everything is pushed.
+2. Respect the current scope. For authorized publication follow `.claude/skills/publish/SKILL.md`.
+3. Tell the owner, transparently and briefly, what you saved: "I noted in your voice guide that you prefer X, and updated the brief with Y." If the session produced nothing new, say nothing about reflection.

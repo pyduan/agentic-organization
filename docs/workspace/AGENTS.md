@@ -9,7 +9,7 @@ The router is `{{ROUTER}}/`. **Read `{{ROUTER}}/AGENTS.md` before anything else*
 (`source/…`, `scripts/…`, `.claude/skills/…`) is relative to `{{ROUTER}}/`. Each other folder is a
 repo whose own `AGENTS.md` (or `CLAUDE.md`, in one not moved yet) says what it holds and who may read it.
 
-If `{{ROUTER}}/source/brief.md` still holds `TODO` markers, the organization is not set up yet: run
+When setting up an organization, if `{{ROUTER}}/source/brief.md` still holds `TODO` markers, the organization is not set up yet: run
 the setup skill (`{{ROUTER}}/.claude/skills/setup/SKILL.md`) before anything else. It starts by
 walking `{{ROUTER}}/STACK.md` and `{{ROUTER}}/CONNECTORS.md` with the owner, one row at a time, then
 publishes the intranet behind a sign-in. Run the repo's commands (`npm run intranet`, its scripts)
@@ -17,6 +17,8 @@ from `{{ROUTER}}/`. Use a connector only when its row in `{{ROUTER}}/CONNECTORS.
 the scope it gives. `node {{ROUTER}}/scripts/setup-status.mjs --next` says what comes next.
 
 Open each referenced SKILL.md as ordinary Markdown if your client does not discover skills.
+Run `node scripts/check-routes.mjs --list` in the authorized kit repo for recipe paths.
+The workspace settings omit the register and UX hooks. Apply the router's manual checks for both.
 Check which guards actually ran. Without automatic hooks, follow the router's manual checks
 for session start, changes, sends and handoff. If a required check cannot run, pause that action.
 

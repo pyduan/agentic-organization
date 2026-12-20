@@ -132,6 +132,16 @@ Either way you end up with your own copy, cloned locally, and a first session th
 
 If a step fails, [docs/troubleshooting.md](docs/troubleshooting.md) has the fixes for the problems everyone actually hits: git vs GitHub vs gh, the Mac command-line-tools popup, "command not found" right after an install, Cloudflare's empty branch dropdown, and running Claude Code in the cloud instead of installing anything locally.
 
+### Opening an existing project in Codex or Claude Code
+
+Both clients use the [same manual](AGENTS.md). Some sessions load only part of it or skip
+project instructions altogether. When starting or resuming in such a session, begin with
+
+> Read AGENTS.md through its final heading, then open the recipe for my request. If you cannot read either, stop and tell me. Keep this session local.
+
+The manual describes how to check the work when automatic checks are missing.
+If a required approval cannot be obtained, the action stays on hold.
+
 ## Try saying
 
 A few things to say once you're in, to get a feel for it:

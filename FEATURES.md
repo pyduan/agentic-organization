@@ -12,6 +12,17 @@ organization's own.
 
 ## From the kit
 
+### Finding the same recipe in either client
+Run `node scripts/check-routes.mjs --list` to see the descriptions from the recipes themselves.
+The check compares the manuals with the files and verifies expected hook paths in both settings
+templates. A closing heading lets clients detect partial loading at startup and on resume.
+If the client suppresses all project instructions, explicitly open the manual at launch.
+The check cannot establish which hooks actually ran. The workspace relies on manual checks
+for register edits and new screens.
+
+**Why:** A client can discover a recipe by name while another needs a path. Keeping the method
+in one file lets both follow the same instructions after a handoff.
+
 ### One repository is the source of truth
 Content, facts, voice, brand and formats are plain files in `source/`; the site, the decks, the
 documents and the apps are derivatives rebuilt from them.

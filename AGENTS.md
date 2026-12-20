@@ -4,12 +4,37 @@
 
 ## Reading this manual in any client
 
-If your client loads only part of this file, read through the end before acting.
+On start and resume, check that the final heading of this manual is "End of project manual".
+If that heading is missing, read the rest of `AGENTS.md` from disk in order before acting.
+If the client loads no instructions, open the repository's `AGENTS.md` explicitly.
+Pause if the complete manual is unavailable.
 Treat SKILL.md files as ordinary Markdown and open them by path when discovery is unavailable.
 Resolve paths from this repository's root. Check which hooks actually ran. Without automation,
 verify synchronization yourself, obtain approval at send time, check every completion claim
 against the work performed and run the closing checklist. If a required guard cannot be
 satisfied, pause that action. A client adapter must never change these permissions.
+
+Codex starts here. Claude Code imports this manual through `CLAUDE.md`. Both use the same
+recipe files, including those under `.claude/skills/`. Run `node scripts/check-routes.mjs --list`
+for paths and triggers in this checkout. Read the matching recipe and its references before acting.
+A listed pack still requires its own instructions and a listed routine is not permission to run it.
+When maintaining the public template itself, leave its example brief unfilled and skip onboarding.
+
+On resuming work, confirm the authorized repository and latest request. Treat handoff notes as
+leads. Compare them with current changes, pending reviews and test results before repeating work.
+Record existing edits before synchronization and preserve them. A local-only request overrides
+publishing steps throughout this manual, recipes and hook reminders. Report what remains local.
+
+For Crosswalk or any request to compare or adapt methods, identify the source and destination
+separately. Compare read-only. Use the local recipe first. A client shortcut grants no access
+to another project. For reuse follow `.claude/skills/reflect/SKILL.md` under Reusable components.
+Keep one versioned method here and point client adapters to it.
+
+Check each guard separately. Without a matching hook, validate register edits with
+`node scripts/check-register.mjs`, review new screens under the UX pass in
+`source/formats/webapp.md`, and check declared copies in `derived.json` before handoff.
+Propose any needed rebuild. A manual review cannot intercept tool calls. If unattended,
+hold outgoing messages for approval.
 
 ## The paradigm
 
@@ -19,7 +44,7 @@ This repo is the single source of truth. `source/` holds the truth: content, bra
 
 1. `git pull` first, always. This repo may be worked on from several machines or sessions; skipping the pull has silently overwritten newer work in past projects. **Pull again before you hand anything over**, too: a draft written earlier in the session can already be wrong if another session corrected a fact in the meantime, so re-check what a deliverable asserts against the files as they stand now before you show it, send it, call it ready, or ask the owner a question about it. **If your organization spans more than this repo** (a shared org repo plus separate project repos the `new-project` skill created, or repos with restricted access), clone the ones a task needs **side by side** and `git pull` each at the start — the repo map and who-can-access-what live in `ORGANIGRAM.md`. When enabled, the session-start hook fast-forwards the clones it safely can (`scripts/workspace-sync.mjs`) and names the others: deal with a named one before writing in it, and never by discarding changes. Working from a stale clone ships an out-of-date brand or a wrong fact.
 2. Read `source/brief.md`. It holds who this site is for, what exists, and current priorities.
-3. If `brief.md` is still a template full of placeholders, this project has not been set up yet: run the `setup` skill (`.claude/skills/setup/SKILL.md`) before anything else.
+3. When setting up an organization, if `brief.md` is still a template full of placeholders, this project has not been set up yet: run the `setup` skill (`.claude/skills/setup/SKILL.md`) before anything else.
 4. If the owner asks to start something new (a different client, a different brand, "another site"), don't assume — run the `new-project` skill (`.claude/skills/new-project/SKILL.md`) to decide whether that's a new repo or a variant of this one before creating anything.
 
 ## Which guide to read, per task
@@ -61,8 +86,10 @@ Find every row that matches the task at hand and read those files before produci
 | The owner corrects you, pushes back, or you catch a mistake of your own that cost something | `.claude/skills/feedback/SKILL.md` — log it in `source/quality/incidents.json`; that is what lets the framework's maintainer fix the default that allowed it |
 | Who may change or approve what, or which repos the organization spans and who can access them | `ORGANIGRAM.md` (governance + repo map; solo-owner by default, fill in as the team grows). The `Kind` column says `router` or `satellite` per repo, and it is what stops the tools demanding a satellite carry a framework it deliberately does not hold |
 | **Infrastructure**: which service holds which function, proposing a new one, "can we just use X" | `STACK.md` first: one row per brick with its way out. Never infer this organization's setup from another project's stack |
+| "Import my history" or resume a backfill | `CONNECTORS.md` then `.claude/skills/backfill/SKILL.md` within the approved scope |
 | **A connector or an MCP server**: connecting Gmail, Drive, Notion, Slack or browser control, an import of history, "can you read my mailbox" | `CONNECTORS.md` first: one row per connector with what it may be used for, how far it reaches, and who approved it. Only an approved row is used; a history import is scoped (a person, a date range, a folder) and the connector disconnected after; the standing alternative to mailbox-wide access is the agents' inbox people CC. A new connector gets a *to decide* row before its first use |
 | A decision **retires a route** (where something is built, which tool holds what) | sweep the guides in the same change, then add the old wording to `source/quality/retired-claims.json`; `node scripts/check-retired.mjs` fails when a guide says it again |
+| "Put it online" or save and publish | `.claude/skills/publish/SKILL.md` within the current publication permissions |
 | Showing someone a page **before** it is published, or the owner says "publish" | `docs/deploy-cloudflare.md` ▸ *From preview to link*: a `localhost` preview first, then a push to `main` of the page's own repo and the link for its audience |
 | Publishing, hosting, domains — including **which folder gets served**, since a host serves every file in it | `docs/deploy-cloudflare.md` (after any hosting change, confirm a private file 404s on the live URL) |
 | A suggestion to **a repository you cannot write to** (another unit's recipe, template or rule) | `node scripts/suggestion.mjs route <owner/repo>`: push if you can, else a pull request from a fork, else an issue labelled `suggestion`, never a push to its `main`; then draft the plain mail to its head (`suggestion.mjs` ▸ `mail`) for the person to reread and send |
@@ -307,5 +334,7 @@ scripts/error-report.mjs     the incident register → a report, full or anonymi
 scripts/check-register.mjs   does every entry in the register keep to the schema?
 scripts/preflight.mjs        before delivering: the failure families that apply + what this project already got wrong
 scripts/open-decisions.mjs   at session start: decisions waiting on a person, and hypotheses due a second look
-.claude/skills/              setup · fact-finding · new-project · publish · new-deck · research · projects · team · reflect · feedback · update-kit · check-setup
+.claude/skills/              core recipes, listed by scripts/check-routes.mjs --list
 ```
+
+## End of project manual

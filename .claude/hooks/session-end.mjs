@@ -135,6 +135,7 @@ function leftoverCheck(event, dir) {
     : '(2) push so the change goes live; ';
 
   return `End-of-session check: there are unsaved or unpublished changes ${where}. ${whose}${neighbours}. ` +
+    'Respect local-only requests and approval requirements. Skip unauthorized steps and report pending work. ' +
     'Before finishing: (1) stage the files you touched by name and read the body of git diff --cached, so ' +
     'nothing another session wrote rides along (in a checkout another session commits in, commit from your own ' +
     `worktree); ${push}(3) run the reflection pass ${reflect}, folding anything ` +

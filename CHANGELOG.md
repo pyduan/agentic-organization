@@ -10,6 +10,12 @@ a new app, a new file format, a rule that changes how their agent behaves. Every
 
 ---
 
+## 2026-12-20 · MINOR · Both clients can find history imports and publication through the manual
+
+**What you need to do:** Ask your agent to merge the manual and package updates, then run the
+recipe check. If your client skips instructions entirely, ask it to read the project manual first.
+Existing workspaces should review their local instructions for the manual checks.
+
 ## 2026-12-15 · MAJOR · Setting up on your own
 
 Your agent asks where documents may live, who can see the intranet and how a correction reaches
