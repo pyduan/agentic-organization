@@ -5,6 +5,15 @@ simulator, a small internal tool, a dashboard over a data file. Same brand, same
 publish loop as the site — read `source/brand/voice.md`, `design.md` and `tokens.css` first, like
 for any output.
 
+## Optional frontend review in a local browser
+
+For a visual change, open the existing local development URL and use fictional inputs. Keep review local until sharing is requested. A standalone HTML page only needs a local server bound to loopback and rooted in its web directory. For reusable components, use Storybook when the project already has it. Keep a story for each important state and check the component inside the application too. This option adds no installation or build requirement.
+
+- Exercise normal use, loading to empty, no search results to reset, invalid input to correction, and failure to successful retry. Try a dense list, a missing image, an unusually long translated label and an unbroken identifier. Mock external writes.
+- Check 320, 390, 768, 1024 and 1440 CSS pixels where supported, then both sides of the breakpoint that changes the layout. Also try a short landscape window, keyboard navigation, 200% zoom and supported themes.
+- Once fonts and images settle, compare document scrollWidth to clientWidth. Inspect clipped content inside cards, menus, sticky controls and dialogs even if the page fits. Reach the final action with Tab and verify focus after dismissal. Check the console and missing assets.
+- Review any intentional scrolling or ellipsis. Repair the source of overflow instead of hiding it at the page boundary. Retest the failing state and its neighbouring widths. Keep before and after screenshots local and report which states and sizes you actually verified.
+
 ## Who decides there should be a tool
 
 The common failure is not building the wrong app. It is never building one.
